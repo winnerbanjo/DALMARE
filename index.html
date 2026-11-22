@@ -50,40 +50,12 @@
 <body class="bg-dalmare-cream text-dalmare-noir selection:bg-dalmare-gold selection:text-white">
 
   <!-- ========================================================================
-       TOP ANNOUNCEMENT & PRIVILEGE BAR (Nile Storefront Backend Sync)
-       ======================================================================== -->
-  <div class="bg-[#120703] text-[#cfbeae] border-b border-white/10 px-4 py-2 text-[10px] tracking-ultra uppercase flex justify-between items-center transition-colors">
-    <div class="hidden md:flex items-center gap-6">
-      <span id="nile-status-badge" class="flex items-center gap-1.5 text-stone-300">
-        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block animate-pulse"></span>
-        NILE STORE: dalmare.nile.ng
-      </span>
-      <span class="text-stone-400">NIGERIA • NGN (₦)</span>
-    </div>
-    
-    <div class="w-full md:w-auto text-center font-medium tracking-luxury">
-      COMPLIMENTARY NATIONWIDE & WORLDWIDE INSURED DELIVERY
-    </div>
-
-    <!-- Currency Selector -->
-    <div class="hidden md:flex items-center gap-2">
-      <span class="text-stone-400">CURRENCY:</span>
-      <select id="currency-selector" class="bg-transparent text-[#e8dfd8] border-none text-[10px] font-sans tracking-widest focus:outline-none cursor-pointer">
-        <option value="NGN" class="bg-stone-900 text-white">🇳🇬 NGN (₦)</option>
-        <option value="USD" class="bg-stone-900 text-white">USD ($)</option>
-        <option value="EUR" class="bg-stone-900 text-white">EUR (€)</option>
-        <option value="GBP" class="bg-stone-900 text-white">GBP (£)</option>
-      </select>
-    </div>
-  </div>
-
-  <!-- ========================================================================
-       HEADER & NAVIGATION (Matches exact UI)
+       SOLID HEADER & NAVIGATION (Guarantees zero text-over-text bleed on scroll)
        Left: SHOP, COLLECTION, THE BRAND
        Center: DALMARE (Grand Serif Logo)
        Right: Search, Shopping Bag, Hamburger Menu
        ======================================================================== -->
-  <header id="main-nav" class="fixed top-0 left-0 w-full z-40 transition-all duration-300">
+  <header id="main-nav" class="solid-top-nav">
     <div class="max-w-7xl mx-auto px-6 md:px-12 py-5 flex items-center justify-between">
       
       <!-- Left Navigation Links (Exact) -->
@@ -140,7 +112,7 @@
        Background: Deep warm studio wood/leather with high fashion model
        Left: THE DEBUT COLLECTION / DALMARE SIGNATURE / A MODERN ICON / EXPLORE COLLECTION
        ======================================================================== -->
-  <section class="relative min-h-[92vh] lg:min-h-screen bg-dalmare-dark flex items-center pt-24 pb-16 overflow-hidden">
+  <section class="relative min-h-screen bg-dalmare-dark flex items-center pt-28 md:pt-36 pb-20 overflow-hidden">
     
     <!-- Hero Background Layer & Lighting Vignette -->
     <div class="absolute inset-0 bg-gradient-to-r from-[#170a05] via-[#221008] to-[#120703] z-0"></div>
@@ -311,15 +283,15 @@
         </p>
 
         <!-- CTA Buttons (Exact outline button + Add to Bag & Quick View) -->
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-          <a href="#details" class="btn-luxury-dark w-full sm:w-auto">
+        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 max-w-xl mx-auto">
+          <a href="#collection" class="btn-luxury-dark w-full sm:w-auto">
             EXPLORE COLLECTION
           </a>
-          <button onclick="addToCart()" class="w-full sm:w-auto bg-stone-900 text-white hover:bg-stone-800 px-8 py-3.5 text-[11px] tracking-luxury uppercase font-medium transition-all duration-300 flex items-center justify-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+          <button onclick="addToCart()" class="btn-luxury-solid w-full sm:w-auto">
+            <svg class="w-4 h-4 mr-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
             ADD TO BAG
           </button>
-          <button onclick="openQuickView()" class="w-full sm:w-auto border border-stone-300 hover:border-stone-900 text-stone-700 hover:text-stone-900 px-5 py-3.5 text-[11px] tracking-luxury uppercase font-medium transition-colors">
+          <button onclick="openQuickView()" class="btn-luxury-dark w-full sm:w-auto">
             DETAILS
           </button>
         </div>
@@ -688,12 +660,12 @@
         Orders processed securely via Nile API with instant Paystack, Cards, Bank Transfer, or WhatsApp Concierge.
       </p>
 
-      <button onclick="openCheckoutModal()" class="w-full bg-stone-950 hover:bg-stone-800 text-white py-4 text-xs tracking-ultra uppercase font-medium transition-colors mb-3 flex items-center justify-center gap-2">
+      <button onclick="openCheckoutModal()" class="btn-luxury-solid w-full py-4 text-xs tracking-ultra uppercase font-medium mb-3 flex items-center justify-center gap-2">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
         PROCEED TO CHECKOUT
       </button>
 
-      <button onclick="closeDrawers()" class="w-full border border-stone-300 hover:border-stone-900 text-stone-700 hover:text-stone-900 py-3 text-[10px] tracking-luxury uppercase transition-colors">
+      <button onclick="closeDrawers()" class="btn-luxury-dark w-full py-3 text-[10px] tracking-luxury uppercase">
         CONTINUE SHOPPING
       </button>
 
@@ -796,7 +768,7 @@
         </div>
 
         <div class="pt-4">
-          <button id="btn-submit-order" type="submit" class="w-full bg-stone-950 hover:bg-stone-800 text-white py-4 text-xs tracking-ultra uppercase font-medium transition-colors">
+          <button id="btn-submit-order" type="submit" class="btn-luxury-solid w-full py-4 text-xs tracking-ultra uppercase font-medium">
             CONFIRM & PAY
           </button>
         </div>
@@ -851,7 +823,7 @@
         </div>
 
         <div>
-          <button onclick="addToCart(); closeQuickView();" class="w-full bg-stone-950 hover:bg-stone-800 text-white py-4 text-xs tracking-ultra uppercase font-medium transition-colors">
+          <button onclick="addToCart(); closeQuickView();" class="btn-luxury-solid w-full py-4 text-xs tracking-ultra uppercase font-medium">
             ADD TO BAG • COMPLIMENTARY SHIPPING
           </button>
         </div>

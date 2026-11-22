@@ -497,11 +497,6 @@ async function syncNileBackend() {
       document.querySelectorAll(".nile-store-phone").forEach((el) => (el.textContent = store.contact?.phone || "+2348146891037"));
       document.querySelectorAll(".nile-store-email").forEach((el) => (el.textContent = store.contact?.email || "darasimi732@gmail.com"));
       document.querySelectorAll(".nile-store-address").forEach((el) => (el.textContent = store.contact?.address || "2 Omo oba olukolu, Nigeria"));
-
-      const badge = document.getElementById("nile-status-badge");
-      if (badge) {
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block animate-pulse"></span> NILE STORE: ${store.storeUrl}.nile.ng`;
-      }
     }
   } catch (err) {
     console.warn("Could not sync with Nile API:", err);
