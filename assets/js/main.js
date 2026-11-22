@@ -1,9 +1,9 @@
 /**
- * DALMARE Atelier E-Commerce - Core Interactions
- * State management, luxury transitions, cart drawer, currency converter
+ * DALMARE Atelier E-Commerce - Core Interactions & Nile Backend Integration
+ * State management, luxury transitions, cart drawer, Nile API synchronization
  */
 
-// 1. PRODUCT CATALOG & STATE
+// 1. PRODUCT CATALOG & LOCAL ASSET MAPPING (Authentic Photoshoot Images)
 const PRODUCTS = {
   signature: {
     id: "dalmare-signature",
@@ -27,6 +27,7 @@ const PRODUCTS = {
         name: "Ochre Saffron",
         colorHex: "#C6811A",
         image: "assets/images/bag-yellow.png",
+        lifestyleImage: "assets/images/campaign-yellow-model.jpg",
         hardware: "24K Brushed Gold",
         stock: 9,
         tag: "As seen in Debut Campaign"
@@ -36,6 +37,7 @@ const PRODUCTS = {
         name: "Noir Obsidian",
         colorHex: "#111111",
         image: "assets/images/bag-black.png",
+        lifestyleImage: "assets/images/campaign-black-close.jpg",
         hardware: "Polished Palladium & Chrome",
         stock: 5,
         tag: "Limited Runway Edition"
@@ -45,6 +47,7 @@ const PRODUCTS = {
         name: "Cognac Terracotta",
         colorHex: "#6D330E",
         image: "assets/images/bag-cognac.png",
+        lifestyleImage: "assets/images/campaign-cognac-close.jpg",
         hardware: "Warm Antique Brass",
         stock: 12,
         tag: "Classic Atelier Tone"
@@ -52,6 +55,40 @@ const PRODUCTS = {
     ]
   }
 };
+
+// Campaign Gallery using authentic project photoshoot images
+const CAMPAIGN_GALLERY = [
+  {
+    image: "assets/images/campaign-chandelier.jpg",
+    title: "THE TRIO DEBUT",
+    subtitle: "Chandelier Salon Presentation"
+  },
+  {
+    image: "assets/images/campaign-cognac-close.jpg",
+    title: "MACRO ATELIER",
+    subtitle: "Cognac Suede Hand-Stitched Texture"
+  },
+  {
+    image: "assets/images/campaign-black-close.jpg",
+    title: "STUDDED FROGGING",
+    subtitle: "Obsidian Black Velvet Suede"
+  },
+  {
+    image: "assets/images/campaign-yellow-model.jpg",
+    title: "OCHRE SAFFRON",
+    subtitle: "Signature Portrait Study"
+  },
+  {
+    image: "assets/images/campaign-cognac-model.jpg",
+    title: "TERRACOTTA CLOSE",
+    subtitle: "Ceremonial Leather Finish"
+  },
+  {
+    image: "assets/images/campaign-trio-sitting.jpg",
+    title: "SALON SEATED",
+    subtitle: "The Three Colorways Together"
+  }
+];
 
 // Currency Exchange Rates (Base: NGN)
 const CURRENCIES = {
@@ -65,6 +102,7 @@ const CURRENCIES = {
 let state = {
   currentCurrency: "NGN",
   selectedVariant: PRODUCTS.signature.variants[0],
+  nileStore: null,
   cart: [
     {
       productId: "dalmare-signature",
@@ -299,11 +337,13 @@ window.openQuickView = function () {
   const modalTitle = document.getElementById("modal-product-title");
   const modalPrice = document.getElementById("modal-product-price");
   const modalVariant = document.getElementById("modal-product-variant");
+  const modalLifestyle = document.getElementById("modal-lifestyle-img");
 
   if (modalImg) modalImg.src = variant.image;
   if (modalTitle) modalTitle.textContent = PRODUCTS.signature.name;
   if (modalPrice) modalPrice.textContent = formatPrice(PRODUCTS.signature.basePriceNGN);
   if (modalVariant) modalVariant.textContent = `${variant.name} • ${variant.hardware}`;
+  if (modalLifestyle && variant.lifestyleImage) modalLifestyle.src = variant.lifestyleImage;
 
   if (modal) {
     modal.classList.add("open");
@@ -319,7 +359,156 @@ window.closeQuickView = function () {
   }
 };
 
-// 7. INITIALIZATION ON DOM LOAD
+// 7. NILE CHECKOUT MODAL & ACTIONS
+window.openCheckoutModal = function () {
+  closeDrawers();
+  const modal = document.getElementById("checkout-modal");
+  const checkoutSummary = document.getElementById("checkout-order-summary");
+  const checkoutTotal = document.getElementById("checkout-total-price");
+
+  const totalNGN = state.cart.reduce((sum, item) => sum + item.basePriceNGN * item.quantity, 0);
+
+  if (checkoutTotal) {
+    checkoutTotal.textContent = formatPrice(totalNGN);
+  }
+
+  if (checkoutSummary) {
+    checkoutSummary.innerHTML = state.cart
+      .map(
+        (item) => `
+      <div class="flex justify-between items-center text-xs py-1.5 border-b border-stone-100">
+        <span class="text-stone-700">${item.name} (${item.variantName}) × ${item.quantity}</span>
+        <span class="font-medium text-stone-900 font-mono">${formatPrice(item.basePriceNGN * item.quantity)}</span>
+      </div>
+    `
+      )
+      .join("");
+  }
+
+  if (modal) {
+    modal.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+};
+
+window.closeCheckoutModal = function () {
+  const modal = document.getElementById("checkout-modal");
+  if (modal) {
+    modal.classList.remove("open");
+    document.body.style.overflow = "";
+  }
+};
+
+window.handleCheckoutSubmit = async function (e) {
+  e.preventDefault();
+  const form = e.target;
+  const name = form.customer_name.value;
+  const email = form.customer_email.value;
+  const phone = form.customer_phone.value;
+  const address = form.customer_address.value;
+  const stateVal = form.customer_state.value;
+  const paymentMethod = form.payment_method.value;
+
+  const customer = { name, email, phone, address, state: stateVal };
+
+  if (paymentMethod === "whatsapp") {
+    // Open instant WhatsApp order with Nile merchant
+    const waUrl = window.nileClient.getWhatsAppCheckoutUrl(state.cart, customer);
+    window.open(waUrl, "_blank");
+    showToast("Opening WhatsApp with your order summary...");
+    closeCheckoutModal();
+    return;
+  }
+
+  // Nile API Gateway Checkout
+  const submitBtn = document.getElementById("btn-submit-order");
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = "Processing with Nile…";
+  }
+
+  showToast("Creating checkout order on Nile API...");
+
+  try {
+    const checkoutRes = await window.nileClient.createCheckout({
+      name,
+      email,
+      phone,
+      address,
+      state: stateVal,
+      city: "Lagos",
+      country: "NG",
+      items: state.cart.map((item) => ({
+        productId: item.productId,
+        productName: `${item.name} - ${item.variantName}`,
+        productPrice: item.basePriceNGN,
+        quantity: item.quantity,
+        productImage: item.image,
+        variantName: item.variantName
+      }))
+    });
+
+    console.log("[Nile Checkout Response]", checkoutRes);
+
+    if (checkoutRes && checkoutRes.success && checkoutRes.responseObject) {
+      const orderId = checkoutRes.responseObject.orderId || checkoutRes.responseObject.id;
+      showToast(`Order created on Nile (#${orderId}). Initializing payment…`);
+
+      if (orderId) {
+        const payRes = await window.nileClient.startPayment(orderId);
+        if (payRes && payRes.success && payRes.responseObject && payRes.responseObject.authorizationUrl) {
+          window.location.href = payRes.responseObject.authorizationUrl;
+          return;
+        }
+      }
+    }
+
+    // Graceful fallback to direct merchant payment & WhatsApp confirmation
+    const waUrl = window.nileClient.getWhatsAppCheckoutUrl(state.cart, customer);
+    showToast("Order initiated! Connecting to boutique concierge for confirmation…");
+    setTimeout(() => {
+      window.open(waUrl, "_blank");
+      closeCheckoutModal();
+    }, 1200);
+  } catch (err) {
+    console.error("Checkout failed:", err);
+    showToast("Connecting to WhatsApp concierge…");
+    const waUrl = window.nileClient.getWhatsAppCheckoutUrl(state.cart, customer);
+    window.open(waUrl, "_blank");
+    closeCheckoutModal();
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = "CONFIRM & PAY";
+    }
+  }
+};
+
+// 8. NILE STORE SYNCHRONIZATION
+async function syncNileBackend() {
+  try {
+    const storeRes = await window.nileClient.getStore();
+    if (storeRes && storeRes.success && storeRes.responseObject) {
+      state.nileStore = storeRes.responseObject;
+      const store = storeRes.responseObject;
+
+      // Update merchant address, phone, and store URL in footer and info pills
+      document.querySelectorAll(".nile-store-name").forEach((el) => (el.textContent = store.name || "DALMARE"));
+      document.querySelectorAll(".nile-store-phone").forEach((el) => (el.textContent = store.contact?.phone || "+2348146891037"));
+      document.querySelectorAll(".nile-store-email").forEach((el) => (el.textContent = store.contact?.email || "darasimi732@gmail.com"));
+      document.querySelectorAll(".nile-store-address").forEach((el) => (el.textContent = store.contact?.address || "2 Omo oba olukolu, Nigeria"));
+
+      const badge = document.getElementById("nile-status-badge");
+      if (badge) {
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block animate-pulse"></span> NILE STORE: ${store.storeUrl}.nile.ng`;
+      }
+    }
+  } catch (err) {
+    console.warn("Could not sync with Nile API:", err);
+  }
+}
+
+// 9. INITIALIZATION ON DOM LOAD
 document.addEventListener("DOMContentLoaded", () => {
   // Navigation scroll behavior
   const nav = document.getElementById("main-nav");
@@ -372,4 +561,7 @@ document.addEventListener("DOMContentLoaded", () => {
   );
 
   document.querySelectorAll(".reveal-on-scroll").forEach((el) => observer.observe(el));
+
+  // Sync with Nile Backend
+  syncNileBackend();
 });
