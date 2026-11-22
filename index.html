@@ -60,9 +60,9 @@
       
       <!-- Left Navigation Links (Exact) -->
       <nav class="hidden md:flex items-center gap-8 lg:gap-10">
-        <a href="#collection" class="text-xs tracking-ultra uppercase text-white/90 hover:text-white transition-colors duration-200">SHOP</a>
-        <a href="#collection" class="text-xs tracking-ultra uppercase text-white/90 hover:text-white transition-colors duration-200">COLLECTION</a>
-        <a href="#brand" class="text-xs tracking-ultra uppercase text-white/90 hover:text-white transition-colors duration-200">THE BRAND</a>
+        <a href="collection.html" class="text-xs tracking-ultra uppercase text-white/90 hover:text-white transition-colors duration-200">SHOP</a>
+        <a href="collection.html" class="text-xs tracking-ultra uppercase text-white/90 hover:text-white transition-colors duration-200">COLLECTION</a>
+        <a href="brand.html" class="text-xs tracking-ultra uppercase text-white/90 hover:text-white transition-colors duration-200">THE BRAND</a>
       </nav>
 
       <!-- Mobile Menu Button (Left on small screens) -->
@@ -151,12 +151,12 @@
 
         <!-- CTA Button (Exact white outline button) -->
         <div class="flex flex-wrap items-center gap-4">
-          <a href="#collection" class="btn-luxury-light">
+          <a href="collection.html" class="btn-luxury-light">
             EXPLORE COLLECTION
           </a>
-          <button onclick="openQuickView()" class="text-[10px] tracking-luxury text-white/60 hover:text-white underline underline-offset-4 uppercase transition-colors">
+          <a href="brand.html" class="text-[10px] tracking-luxury text-white/60 hover:text-white underline underline-offset-4 uppercase transition-colors">
             DISCOVER THE CRAFT →
-          </button>
+          </a>
         </div>
 
       </div>
@@ -284,16 +284,16 @@
 
         <!-- CTA Buttons (Exact outline button + Add to Bag & Quick View) -->
         <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 max-w-xl mx-auto">
-          <a href="#collection" class="btn-luxury-dark w-full sm:w-auto">
+          <a href="collection.html" class="btn-luxury-dark w-full sm:w-auto">
             EXPLORE COLLECTION
           </a>
           <button onclick="addToCart()" class="btn-luxury-solid w-full sm:w-auto">
             <svg class="w-4 h-4 mr-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
             ADD TO BAG
           </button>
-          <button onclick="openQuickView()" class="btn-luxury-dark w-full sm:w-auto">
-            DETAILS
-          </button>
+          <a href="product.html" class="btn-luxury-dark w-full sm:w-auto text-center">
+            PRODUCT DETAILS
+          </a>
         </div>
 
       </div>
@@ -877,11 +877,10 @@
       </div>
 
       <nav class="space-y-6">
-        <a href="#collection" onclick="closeDrawers()" class="block font-serif text-2xl hover:text-dalmare-gold transition-colors tracking-wide">01. SHOP</a>
-        <a href="#collection" onclick="closeDrawers()" class="block font-serif text-2xl hover:text-dalmare-gold transition-colors tracking-wide">02. THE SIGNATURE</a>
-        <a href="#brand" onclick="closeDrawers()" class="block font-serif text-2xl hover:text-dalmare-gold transition-colors tracking-wide">03. EDITORIAL LOOKBOOK</a>
-        <a href="#details" onclick="closeDrawers()" class="block font-serif text-2xl hover:text-dalmare-gold transition-colors tracking-wide">04. CRAFTSMANSHIP</a>
-        <a href="https://dalmare.nile.ng" target="_blank" class="block font-serif text-2xl text-dalmare-gold transition-colors tracking-wide">05. NILE STOREFRONT ↗</a>
+        <a href="collection.html" onclick="closeDrawers()" class="block font-serif text-2xl hover:text-dalmare-gold transition-colors tracking-wide">01. SHOP COLLECTION</a>
+        <a href="product.html?variant=yellow" onclick="closeDrawers()" class="block font-serif text-2xl hover:text-dalmare-gold transition-colors tracking-wide">02. DALMARE SIGNATURE</a>
+        <a href="brand.html" onclick="closeDrawers()" class="block font-serif text-2xl hover:text-dalmare-gold transition-colors tracking-wide">03. THE BRAND & ATELIER</a>
+        <a href="https://dalmare.nile.ng" target="_blank" class="block font-serif text-2xl text-dalmare-gold transition-colors tracking-wide">04. NILE STOREFRONT ↗</a>
       </nav>
     </div>
 

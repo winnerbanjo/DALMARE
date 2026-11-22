@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE BRAND & ATELIER | DALMARE (dalmare.nile.ng)</title>
+  <meta name="description" content="Discover the story of DALMARE. Where West African ceremonial heritage meets century-old Italian leathercraft in Florence." />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90' font-family='serif'>D</text></svg>" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Montserrat:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'dalmare-dark': '#25120b',
+            'dalmare-hero': '#150904',
+            'dalmare-cream': '#F6F1ED',
+            'dalmare-alabaster': '#FAF7F4',
+            'dalmare-gold': '#C6811A',
+            'dalmare-gold-light': '#DFB15B',
+            'dalmare-cognac': '#6D330E',
+            'dalmare-noir': '#111111'
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Garamond', 'Georgia', 'serif'],
+            sans: ['"Montserrat"', 'sans-serif'],
+            display: ['"Cinzel"', 'serif']
+          },
+          letterSpacing: {
+            'widest-luxury': '0.3em',
+            'ultra': '0.38em'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body class="bg-dalmare-cream text-dalmare-noir selection:bg-dalmare-gold selection:text-white">
+
+  <!-- SOLID HEADER & NAVIGATION -->
+  <header id="main-nav" class="solid-top-nav">
+    <div class="max-w-7xl mx-auto px-6 md:px-12 py-5 flex items-center justify-between">
+      <nav class="hidden md:flex items-center gap-8 lg:gap-10">
+        <a href="collection.html" class="text-xs tracking-ultra uppercase text-white/90 hover:text-white transition-colors duration-200">SHOP</a>
+        <a href="collection.html" class="text-xs tracking-ultra uppercase text-white/90 hover:text-white transition-colors duration-200">COLLECTION</a>
+        <a href="brand.html" class="text-xs tracking-ultra uppercase text-dalmare-gold font-semibold transition-colors duration-200">THE BRAND</a>
+      </nav>
+
+      <button onclick="openDrawer('mobile-menu-drawer')" class="md:hidden text-white/90 hover:text-white p-1" aria-label="Open menu">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+      </button>
+
+      <div class="text-center absolute left-1/2 -translate-x-1/2">
+        <a href="index.html" class="font-serif text-2xl md:text-3xl lg:text-4xl tracking-[0.25em] text-white font-normal hover:opacity-90 transition-opacity uppercase">
+          DALMARE
+        </a>
+      </div>
+
+      <div class="flex items-center gap-5 md:gap-7 text-white/90">
+        <button onclick="openDrawer('search-drawer')" class="hover:text-white transition-colors p-1" aria-label="Search">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"></path></svg>
+        </button>
+
+        <button onclick="openDrawer('cart-drawer')" class="relative hover:text-white transition-colors p-1" aria-label="Shopping Bag">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25c-.67 0-1.189-.578-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119.993z"></path></svg>
+          <span id="cart-badge-count" class="absolute -top-1 -right-1 bg-dalmare-gold text-[#111111] text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center font-mono">1</span>
+        </button>
+
+        <button onclick="openDrawer('mobile-menu-drawer')" class="hover:text-white transition-colors p-1" aria-label="Navigation Menu">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"></path></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- BRAND HERO -->
+  <section class="bg-[#150904] text-white pt-28 md:pt-36 pb-20 px-6 md:px-12 border-b border-stone-800">
+    <div class="max-w-4xl mx-auto text-center">
+      <p class="text-[10px] tracking-ultra text-dalmare-gold uppercase font-semibold mb-3">HERITAGE & ARTISTRY</p>
+      <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-normal leading-tight tracking-tight mb-6">
+        The Architecture<br />of Quiet Presence
+      </h1>
+      <p class="text-sm text-stone-300 font-light leading-relaxed max-w-2xl mx-auto">
+        DALMARE was conceived as a dialogue between West African ceremonial regalia and generational Florentine leather craft. A celebration of precision, weight, and quiet poise.
+      </p>
+    </div>
+  </section>
+
+  <!-- SPLIT STORY 1 -->
+  <section class="py-24 px-6 md:px-12">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+      <div class="aspect-[4/5] rounded overflow-hidden shadow-2xl">
+        <img src="assets/images/campaign-chandelier.jpg" alt="Dalmare Salon Premiere" class="w-full h-full object-cover" />
+      </div>
+      <div class="space-y-6">
+        <p class="text-[10px] tracking-ultra text-dalmare-gold uppercase font-semibold">CHAPTER 01</p>
+        <h2 class="font-serif text-3xl sm:text-4xl text-stone-900 font-normal leading-tight">
+          Lagos Conception.<br />Florentine Realization.
+        </h2>
+        <p class="text-xs text-stone-600 leading-relaxed font-light">
+          Every silhouette is drafted with architectural rigor. Our inspiration draws upon the formal discipline of ceremonial uniform frogging, braided sashes, and heraldic embellishments.
+        </p>
+        <p class="text-xs text-stone-600 leading-relaxed font-light">
+          In our Florence atelier, master artisans translate these geometric visions into velvet French calf suede. Each panel is individually cut by hand, with edge painting applied across five distinct heated stages to ensure generational resilience.
+        </p>
+        <div class="pt-4">
+          <a href="collection.html" class="btn-luxury-dark">EXPLORE DEBUT COLLECTION</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPLIT STORY 2: MACRO DETAILS -->
+  <section class="bg-dalmare-alabaster py-24 px-6 md:px-12 border-t border-stone-200">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+      <div class="order-2 lg:order-1 space-y-6">
+        <p class="text-[10px] tracking-ultra text-stone-500 uppercase font-semibold">CHAPTER 02</p>
+        <h2 class="font-serif text-3xl sm:text-4xl text-stone-900 font-normal leading-tight">
+          Jewelry-Grade Hardware.<br />Sculpted Metal Emblem.
+        </h2>
+        <p class="text-xs text-stone-600 leading-relaxed font-light">
+          The rivets adorning the Dalmare Signature are not stamped from hollow tin; they are precision-milled from solid brass and palladium-plated alloys. Individually hand-riveted through dual-reinforced leather underlays.
+        </p>
+        <p class="text-xs text-stone-600 leading-relaxed font-light">
+          Anchoring each bag is our cursive metal signature emblem, cast and polished with the exact tolerances reserved for fine watchmaking.
+        </p>
+      </div>
+      <div class="order-1 lg:order-2 aspect-[4/3] rounded overflow-hidden shadow-xl">
+        <img src="assets/images/campaign-black-close.jpg" alt="Macro Hardware Detail" class="w-full h-full object-cover" />
+      </div>
+    </div>
+  </section>
+
+  <!-- BOUTIQUE LOCATIONS -->
+  <section class="bg-[#120703] text-white py-20 px-6 md:px-12 border-t border-stone-800">
+    <div class="max-w-7xl mx-auto text-center mb-12">
+      <p class="text-[10px] tracking-ultra text-dalmare-gold uppercase font-semibold mb-2">PRIVATE SALONS</p>
+      <h3 class="font-serif text-3xl text-white font-normal">Flagship Boutiques</h3>
+    </div>
+
+    <div class="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-center text-xs">
+      <div class="p-6 bg-stone-900/60 rounded border border-white/10">
+        <h4 class="font-serif text-xl text-white mb-2">LAGOS</h4>
+        <p class="text-stone-400 font-light">2 Omo oba olukolu</p>
+        <p class="text-stone-400 font-light">Victoria Island, Lagos</p>
+        <p class="text-stone-500 font-mono text-[10px] mt-2">+234 814 689 1037</p>
+      </div>
+
+      <div class="p-6 bg-stone-900/60 rounded border border-white/10">
+        <h4 class="font-serif text-xl text-white mb-2">LONDON</h4>
+        <p class="text-stone-400 font-light">28 Mount Street</p>
+        <p class="text-stone-400 font-light">Mayfair, London W1K</p>
+        <p class="text-stone-500 font-mono text-[10px] mt-2">By Private Appointment</p>
+      </div>
+
+      <div class="p-6 bg-stone-900/60 rounded border border-white/10">
+        <h4 class="font-serif text-xl text-white mb-2">PARIS</h4>
+        <p class="text-stone-400 font-light">18 Rue du Faubourg</p>
+        <p class="text-stone-400 font-light">Saint-Honoré, 75008</p>
+        <p class="text-stone-500 font-mono text-[10px] mt-2">By Private Appointment</p>
+      </div>
+
+      <div class="p-6 bg-stone-900/60 rounded border border-white/10">
+        <h4 class="font-serif text-xl text-white mb-2">FLORENCE</h4>
+        <p class="text-stone-400 font-light">Via de' Tornabuoni 14</p>
+        <p class="text-stone-400 font-light">50123 Firenze, Italy</p>
+        <p class="text-stone-500 font-mono text-[10px] mt-2">Atelier & Restoration</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-[#110703] text-stone-400 py-16 px-6 md:px-12 border-t border-white/10 text-xs">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
+      <div>
+        <a href="index.html" class="font-serif text-2xl tracking-[0.25em] text-white block mb-4 uppercase">DALMARE</a>
+        <p class="text-[11px] leading-relaxed text-stone-400 mb-4 font-light">
+          A dialogue between regal African heritage and generational Italian leather craft. Official storefront on <a href="https://dalmare.nile.ng" target="_blank" class="text-dalmare-gold hover:underline">dalmare.nile.ng</a>.
+        </p>
+        <p class="text-[10px] text-stone-500 uppercase tracking-widest">
+          © 2026 DALMARE ATELIER. POWERED BY NILE.
+        </p>
+      </div>
+
+      <div>
+        <h6 class="text-[11px] tracking-ultra uppercase text-white font-medium mb-4">STORE LOCATION</h6>
+        <ul class="space-y-3 text-[11px] text-stone-400 font-light">
+          <li><strong>ADDRESS:</strong> 2 Omo oba olukolu, Nigeria</li>
+          <li><strong>PHONE:</strong> +2348146891037</li>
+          <li><strong>EMAIL:</strong> darasimi732@gmail.com</li>
+          <li><strong>COUNTRY:</strong> Nigeria (Base Currency: NGN ₦)</li>
+        </ul>
+      </div>
+
+      <div>
+        <h6 class="text-[11px] tracking-ultra uppercase text-white font-medium mb-4">CLIENT SERVICES</h6>
+        <ul class="space-y-2 text-[11px] text-stone-400 font-light">
+          <li><a href="collection.html" class="hover:text-white transition-colors">The Debut Collection</a></li>
+          <li><a href="brand.html" class="hover:text-white transition-colors">The Brand & Atelier</a></li>
+          <li><a href="https://wa.me/2348146891037" target="_blank" class="text-dalmare-gold hover:underline">WhatsApp Boutique Concierge</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h6 class="text-[11px] tracking-ultra uppercase text-white font-medium mb-4">AUTHENTICITY</h6>
+        <p class="text-[11px] text-stone-400 font-light leading-relaxed mb-4">
+          Every DALMARE piece is registered with a serialized NFC chip embedded within the interior lining to certify provenance and authenticity.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Slide-out Cart Drawer -->
+  <div id="drawer-backdrop" onclick="closeDrawers()" class="drawer-backdrop fixed inset-0 bg-black/60 backdrop-blur-sm z-50"></div>
+  <div id="cart-drawer" class="drawer-panel fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 flex flex-col shadow-2xl">
+    <div class="p-6 border-b border-stone-200 flex items-center justify-between bg-dalmare-cream">
+      <div>
+        <h3 class="font-serif text-2xl tracking-wide text-stone-900">YOUR SHOPPING BAG</h3>
+        <p class="text-[10px] tracking-widest text-stone-500 uppercase mt-0.5">COMPLIMENTARY INSURED EXPRESS SHIPPING</p>
+      </div>
+      <button onclick="closeDrawers()" class="p-2 text-stone-500 hover:text-stone-900 transition-colors" aria-label="Close Bag">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+    </div>
+    <div id="cart-items-list" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+  </div>
+
+  <div id="toast-notification" class="toast-notice fixed bottom-6 right-6 z-50 max-w-sm bg-stone-950 text-white px-5 py-4 shadow-2xl border-l-2 border-dalmare-gold flex items-center gap-3">
+    <div class="w-2 h-2 rounded-full bg-dalmare-gold flex-shrink-0 animate-ping"></div>
+    <span id="toast-message" class="text-xs font-light tracking-wide text-stone-200">Added to bag</span>
+  </div>
+
+  <script src="assets/js/nile-api.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
