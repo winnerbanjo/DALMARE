@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DALMARE | The Debut Collection • Dalmare Signature</title>
+  <meta name="description" content="DALMARE - The Debut Collection. Handcrafted Italian calf suede and custom gold hardware. Dalmare Signature: A Modern Icon." />
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90' font-family='serif'>D</text></svg>" />
+
+  <!-- Google Fonts: Cormorant Garamond (High-fashion serif) & Montserrat (Geometric Sans) & Cinzel -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Montserrat:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'dalmare-dark': '#25120b',
+            'dalmare-hero': '#1a0d08',
+            'dalmare-cream': '#F6F1ED',
+            'dalmare-alabaster': '#FAF7F4',
+            'dalmare-gold': '#C6811A',
+            'dalmare-gold-light': '#DFB15B',
+            'dalmare-cognac': '#6D330E',
+            'dalmare-noir': '#111111'
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Garamond', 'Georgia', 'serif'],
+            sans: ['"Montserrat"', 'sans-serif'],
+            display: ['"Cinzel"', 'serif']
+          },
+          letterSpacing: {
+            'widest-luxury': '0.3em',
+            'ultra': '0.38em'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body class="bg-dalmare-cream text-dalmare-noir selection:bg-dalmare-gold selection:text-white">
+
+  <!-- ========================================================================
+       TOP ANNOUNCEMENT & PRIVILEGE BAR
+       ======================================================================== -->
+  <div class="bg-[#120703] text-[#cfbeae] border-b border-white/10 px-4 py-2 text-[10px] tracking-ultra uppercase flex justify-between items-center transition-colors">
+    <div class="hidden md:flex items-center gap-6">
+      <span class="flex items-center gap-1.5 text-stone-400">
+        <span class="w-1.5 h-1.5 rounded-full bg-dalmare-gold inline-block"></span>
+        ATELIER LAGOS • LONDON • PARIS
+      </span>
+      <span class="text-stone-400">LIMITED RUN: THE DEBUT COLLECTION</span>
+    </div>
+    
+    <div class="w-full md:w-auto text-center font-medium tracking-luxury">
+      COMPLIMENTARY WORLDWIDE INSURED DELIVERY & SIGNATURE PACKAGING
+    </div>
+
+    <!-- Currency Selector -->
+    <div class="hidden md:flex items-center gap-2">
+      <span class="text-stone-400">CURRENCY:</span>
+      <select id="currency-selector" class="bg-transparent text-[#e8dfd8] border-none text-[10px] font-sans tracking-widest focus:outline-none cursor-pointer">
+        <option value="NGN" class="bg-stone-900 text-white">NGN (₦)</option>
+        <option value="USD" class="bg-stone-900 text-white">USD ($)</option>
+        <option value="EUR" class="bg-stone-900 text-white">EUR (€)</option>
+        <option value="GBP" class="bg-stone-900 text-white">GBP (£)</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       HEADER & NAVIGATION (Matches exact UI)
+       Left: SHOP, COLLECTION, THE BRAND
+       Center: DALMARE (Grand Serif Logo)
+       Right: Search, Shopping Bag, Hamburger Menu
+       ======================================================================== -->
+  <header id="main-nav" class="fixed top-0 left-0 w-full z-40 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-6 md:px-12 py-5 flex items-center justify-between">
+      
+      <!-- Left Navigation Links (Exact) -->
+      <nav class="hidden md:flex items-center gap-8 lg:gap-10">
+        <a href="#collection" class="text-xs tracking-ultra uppercase text-white/90 hover:text-white transition-colors duration-200">SHOP</a>
+        <a href="#collection" class="text-xs tracking-ultra uppercase text-white/90 hover:text-white transition-colors duration-200">COLLECTION</a>
+        <a href="#brand" class="text-xs tracking-ultra uppercase text-white/90 hover:text-white transition-colors duration-200">THE BRAND</a>
+      </nav>
+
+      <!-- Mobile Menu Button (Left on small screens) -->
+      <button onclick="openDrawer('mobile-menu-drawer')" class="md:hidden text-white/90 hover:text-white p-1" aria-label="Open menu">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+
+      <!-- Center Logo (Exact high-fashion serif DALMARE) -->
+      <div class="text-center absolute left-1/2 -translate-x-1/2">
+        <a href="#" class="font-serif text-2xl md:text-3xl lg:text-4xl tracking-[0.25em] text-white font-normal hover:opacity-90 transition-opacity uppercase">
+          DALMARE
+        </a>
+      </div>
+
+      <!-- Right Action Icons (Exact) -->
+      <div class="flex items-center gap-5 md:gap-7 text-white/90">
+        <!-- Search Icon -->
+        <button onclick="openDrawer('search-drawer')" class="hover:text-white transition-colors p-1" aria-label="Search">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"></path>
+          </svg>
+        </button>
+
+        <!-- Shopping Bag Icon with counter badge -->
+        <button onclick="openDrawer('cart-drawer')" class="relative hover:text-white transition-colors p-1" aria-label="Shopping Bag">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25c-.67 0-1.189-.578-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119.993z"></path>
+          </svg>
+          <span id="cart-badge-count" class="absolute -top-1 -right-1 bg-dalmare-gold text-[#111111] text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center font-mono">1</span>
+        </button>
+
+        <!-- Hamburger Icon (Exact) -->
+        <button onclick="openDrawer('mobile-menu-drawer')" class="hover:text-white transition-colors p-1" aria-label="Navigation Menu">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"></path>
+          </svg>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       HERO SECTION (Matches exact top half of user image)
+       Background: Deep warm studio wood/leather with high fashion model
+       Left: THE DEBUT COLLECTION / DALMARE SIGNATURE / A MODERN ICON / EXPLORE COLLECTION
+       ======================================================================== -->
+  <section class="relative min-h-[92vh] lg:min-h-screen bg-dalmare-dark flex items-center pt-24 pb-16 overflow-hidden">
+    
+    <!-- Hero Background Layer & Lighting Vignette -->
+    <div class="absolute inset-0 bg-gradient-to-r from-[#170a05] via-[#221008] to-[#120703] z-0"></div>
+
+    <!-- Editorial Model Image (Positioned on the right, bleeding seamlessly) -->
+    <div class="absolute right-0 top-0 bottom-0 w-full md:w-3/5 lg:w-1/2 z-0 overflow-hidden pointer-events-none">
+      <img 
+        src="assets/images/hero-model.png" 
+        alt="Dalmare Debut Collection - Model with Signature Yellow Crossbody Bag" 
+        class="w-full h-full object-cover object-center md:object-right filter contrast-[1.03] brightness-[0.98]"
+      />
+      <!-- Seamless Gradient blending model into the dark typography side -->
+      <div class="absolute inset-0 bg-gradient-to-r from-[#170a05] via-[#170a05]/70 to-transparent hidden md:block"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-[#170a05] via-transparent to-transparent md:hidden"></div>
+    </div>
+
+    <!-- Hero Content Overlay (Exact left-aligned editorial layout) -->
+    <div class="relative z-10 max-w-7xl mx-auto px-6 md:px-12 w-full">
+      <div class="max-w-xl">
+        
+        <!-- Pre-title (Exact) -->
+        <p class="text-[11px] md:text-xs tracking-ultra text-white/70 font-medium uppercase mb-4 md:mb-6">
+          THE DEBUT COLLECTION
+        </p>
+
+        <!-- Main Headline (Exact luxury serif) -->
+        <h1 class="font-serif text-5xl sm:text-6xl md:text-7xl lg:text-[5.5rem] text-white font-normal leading-[0.95] tracking-tight mb-5">
+          DALMARE<br />
+          SIGNATURE
+        </h1>
+
+        <!-- Subtitle (Exact) -->
+        <p class="text-[10px] md:text-xs tracking-ultra text-white/80 uppercase font-light mb-8 md:mb-10">
+          A MODERN ICON.
+        </p>
+
+        <!-- CTA Button (Exact white outline button) -->
+        <div class="flex flex-wrap items-center gap-4">
+          <a href="#collection" class="btn-luxury-light">
+            EXPLORE COLLECTION
+          </a>
+          <button onclick="openQuickView()" class="text-[10px] tracking-luxury text-white/60 hover:text-white underline underline-offset-4 uppercase transition-colors">
+            DISCOVER THE CRAFT →
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Subtle Scroll Down Indicator -->
+    <a href="#collection" class="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 text-white/50 hover:text-white flex flex-col items-center gap-1.5 text-[9px] tracking-ultra uppercase transition-colors">
+      <span>SCROLL</span>
+      <svg class="w-3.5 h-3.5 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+      </svg>
+    </a>
+
+  </section>
+
+  <!-- ========================================================================
+       THE SIGNATURE SHOWCASE SECTION (Matches exact bottom half of user image)
+       Background: Warm Alabaster/Cream #F6F1ED
+       Header: THE SIGNATURE
+       3 Bags: Yellow Ochre, Noir Black, Cognac Suede
+       Footer: DALMARE SIGNATURE / ₦300,000 / EXPLORE COLLECTION
+       ======================================================================== -->
+  <section id="collection" class="bg-dalmare-cream py-20 md:py-28 px-6 md:px-12 border-t border-stone-200/60 relative">
+    
+    <div class="max-w-6xl mx-auto">
+      
+      <!-- Section Sub-Header (Exact: THE SIGNATURE) -->
+      <div class="text-center mb-12 md:mb-16">
+        <h2 class="text-xs md:text-sm tracking-[0.35em] text-stone-900 font-semibold uppercase">
+          THE SIGNATURE
+        </h2>
+        <div class="w-8 h-[1px] bg-stone-400 mx-auto mt-3"></div>
+      </div>
+
+      <!-- The 3 Bags Row (Exact presentation with interactive switching) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-6 lg:gap-10 items-center justify-center max-w-4xl mx-auto mb-12">
+        
+        <!-- Bag 1: Yellow Ochre -->
+        <div 
+          class="bag-item-card active-bag group flex flex-col items-center p-4 transition-all duration-300"
+          data-variant="yellow"
+          role="button"
+          tabindex="0"
+          aria-label="Select Yellow Ochre Signature Bag"
+        >
+          <div class="relative w-full aspect-[4/3] flex items-center justify-center">
+            <img 
+              src="assets/images/bag-yellow.png" 
+              alt="Dalmare Signature Studded Bag in Ochre Saffron"
+              class="max-h-full max-w-full object-contain filter group-hover:scale-105 transition-transform duration-300"
+            />
+            <!-- Color pill label on hover -->
+            <span class="absolute top-0 right-0 bg-white/80 backdrop-blur-sm text-[9px] tracking-widest uppercase px-2 py-0.5 rounded text-stone-700 opacity-0 group-hover:opacity-100 transition-opacity">
+              OCHRE
+            </span>
+          </div>
+          <p class="text-[10px] tracking-ultra text-stone-500 uppercase mt-3 font-medium">OCHRE SAFFRON</p>
+        </div>
+
+        <!-- Bag 2: Noir Black -->
+        <div 
+          class="bag-item-card group flex flex-col items-center p-4 transition-all duration-300"
+          data-variant="black"
+          role="button"
+          tabindex="0"
+          aria-label="Select Noir Obsidian Signature Bag"
+        >
+          <div class="relative w-full aspect-[4/3] flex items-center justify-center">
+            <img 
+              src="assets/images/bag-black.png" 
+              alt="Dalmare Signature Studded Bag in Noir Obsidian"
+              class="max-h-full max-w-full object-contain filter group-hover:scale-105 transition-transform duration-300"
+            />
+            <span class="absolute top-0 right-0 bg-white/80 backdrop-blur-sm text-[9px] tracking-widest uppercase px-2 py-0.5 rounded text-stone-700 opacity-0 group-hover:opacity-100 transition-opacity">
+              NOIR
+            </span>
+          </div>
+          <p class="text-[10px] tracking-ultra text-stone-500 uppercase mt-3 font-medium">NOIR OBSIDIAN</p>
+        </div>
+
+        <!-- Bag 3: Cognac Suede -->
+        <div 
+          class="bag-item-card group flex flex-col items-center p-4 transition-all duration-300"
+          data-variant="cognac"
+          role="button"
+          tabindex="0"
+          aria-label="Select Cognac Terracotta Signature Bag"
+        >
+          <div class="relative w-full aspect-[4/3] flex items-center justify-center">
+            <img 
+              src="assets/images/bag-cognac.png" 
+              alt="Dalmare Signature Studded Bag in Cognac Terracotta"
+              class="max-h-full max-w-full object-contain filter group-hover:scale-105 transition-transform duration-300"
+            />
+            <span class="absolute top-0 right-0 bg-white/80 backdrop-blur-sm text-[9px] tracking-widest uppercase px-2 py-0.5 rounded text-stone-700 opacity-0 group-hover:opacity-100 transition-opacity">
+              COGNAC
+            </span>
+          </div>
+          <p class="text-[10px] tracking-ultra text-stone-500 uppercase mt-3 font-medium">COGNAC TERRACOTTA</p>
+        </div>
+
+      </div>
+
+      <!-- Selected Colorway Indicator Pill -->
+      <div class="text-center mb-6">
+        <span class="inline-flex items-center gap-2 px-3 py-1 bg-stone-200/60 rounded-full text-[10px] tracking-widest uppercase text-stone-700 font-medium">
+          SELECTED: <strong id="active-variant-name" class="text-stone-900 font-semibold">OCHRE SAFFRON</strong>
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+          <span id="active-variant-stock" class="text-[9px] text-stone-500">9 PIECES AVAILABLE</span>
+        </span>
+      </div>
+
+      <!-- Title & Price (Exact) -->
+      <div class="text-center max-w-md mx-auto">
+        
+        <!-- Product Title (Exact serif) -->
+        <h3 class="font-serif text-3xl sm:text-4xl md:text-5xl tracking-wide text-stone-900 font-normal mb-2">
+          DALMARE SIGNATURE
+        </h3>
+
+        <!-- Price (Exact: ₦300,000 convertible) -->
+        <p class="text-sm md:text-base font-sans tracking-widest text-stone-800 font-medium mb-8" data-price-ngn="300000">
+          ₦300,000
+        </p>
+
+        <!-- CTA Buttons (Exact outline button + Add to Bag & Quick View) -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <a href="#details" class="btn-luxury-dark w-full sm:w-auto">
+            EXPLORE COLLECTION
+          </a>
+          <button onclick="addToCart()" class="w-full sm:w-auto bg-stone-900 text-white hover:bg-stone-800 px-8 py-3.5 text-[11px] tracking-luxury uppercase font-medium transition-all duration-300 flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+            ADD TO BAG
+          </button>
+          <button onclick="openQuickView()" class="w-full sm:w-auto border border-stone-300 hover:border-stone-900 text-stone-700 hover:text-stone-900 px-5 py-3.5 text-[11px] tracking-luxury uppercase font-medium transition-colors">
+            DETAILS
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- ========================================================================
+       EDITORIAL LOOKBOOK SECTION: "CHAPTER I: THE ARCHITECTURE OF DESIRE"
+       High fashion styling with the lookbook model
+       ======================================================================== -->
+  <section id="brand" class="bg-[#120703] text-white py-24 md:py-32 px-6 md:px-12 overflow-hidden">
+    <div class="max-w-7xl mx-auto">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+        
+        <!-- Left: High fashion lookbook image -->
+        <div class="lg:col-span-6 relative">
+          <div class="relative aspect-[3/4] max-w-lg mx-auto overflow-hidden shadow-2xl">
+            <img 
+              src="assets/images/lookbook-model.jpg" 
+              alt="Dalmare Runway Editorial Styling" 
+              class="w-full h-full object-cover object-center filter contrast-[1.05]"
+            />
+            <div class="absolute bottom-6 left-6 right-6 p-4 bg-stone-950/80 backdrop-blur-md border border-white/10 text-xs">
+              <span class="text-[10px] tracking-ultra text-dalmare-gold uppercase block mb-1">LOOK 04 • AUTUMN/WINTER</span>
+              <p class="font-serif text-sm tracking-wide text-stone-200">The Dalmare Signature Crossbody in Obsidian Black styled with bespoke double-breasted cashmere overcoat.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Brand Philosophy & Story -->
+        <div class="lg:col-span-6 lg:pl-6">
+          <p class="text-xs tracking-ultra text-dalmare-gold font-medium uppercase mb-4">
+            EDITORIAL CHAPTER I
+          </p>
+
+          <h2 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal leading-tight tracking-tight mb-8">
+            The Architecture<br />
+            of Modern Desire
+          </h2>
+
+          <div class="space-y-6 text-stone-300 text-sm leading-relaxed font-light tracking-wide">
+            <p>
+              Born from a vision to merge West African regal military silhouettes with century-old Florentine leather artistry, DALMARE exists at the intersection of quiet opulence and unmistakable presence.
+            </p>
+            <p>
+              Each Signature bag is an ode to geometry: precise golden studding inspired by ceremonial uniform frogging, anchored by our hand-cast cursive metal signature and wrapped in supple, velvety French calf suede.
+            </p>
+            <p>
+              Designed not merely as an accessory, but as a wearable sculpture that demands attention without raising its voice.
+            </p>
+          </div>
+
+          <!-- Signature details grid -->
+          <div class="grid grid-cols-2 gap-6 pt-10 border-t border-white/10 mt-10">
+            <div>
+              <span class="font-serif text-3xl text-dalmare-gold block">100%</span>
+              <span class="text-[10px] tracking-luxury uppercase text-stone-400 block mt-1">FRENCH CALF SUEDE</span>
+            </div>
+            <div>
+              <span class="font-serif text-3xl text-dalmare-gold block">24K</span>
+              <span class="text-[10px] tracking-luxury uppercase text-stone-400 block mt-1">GOLD-PLATED ACCENTS</span>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       CRAFTSMANSHIP & ATELIER SECTION: "HOW A MASTERPIECE IS BORN"
+       Artisan hands, Italian workshop, 4 Pillars of Craft
+       ======================================================================== -->
+  <section id="details" class="bg-dalmare-alabaster py-24 md:py-32 px-6 md:px-12 border-t border-stone-200">
+    <div class="max-w-7xl mx-auto">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+        
+        <!-- Left: Atelier Story -->
+        <div class="lg:col-span-6 order-2 lg:order-1">
+          <p class="text-xs tracking-ultra text-stone-500 font-semibold uppercase mb-4">
+            ATELIER DALMARE
+          </p>
+
+          <h2 class="font-serif text-4xl sm:text-5xl font-normal text-stone-900 leading-tight mb-8">
+            Artisanal Precision.<br />
+            Generational Heritage.
+          </h2>
+
+          <div class="space-y-8">
+            
+            <div class="flex gap-5">
+              <span class="font-serif text-2xl text-stone-400 font-normal">01</span>
+              <div>
+                <h4 class="text-xs tracking-luxury font-semibold uppercase text-stone-900 mb-1">HAND-SELECTED EUROPEAN SUEDE</h4>
+                <p class="text-xs text-stone-600 leading-relaxed font-light">Only the top 3% of velvet calf hides are chosen for their peerless nap consistency and rich color saturation.</p>
+              </div>
+            </div>
+
+            <div class="flex gap-5">
+              <span class="font-serif text-2xl text-stone-400 font-normal">02</span>
+              <div>
+                <h4 class="text-xs tracking-luxury font-semibold uppercase text-stone-900 mb-1">BESPOKE STUDDED FROGGING</h4>
+                <p class="text-xs text-stone-600 leading-relaxed font-light">Each stud is individually hand-pressed and secured through reinforced leather backings to ensure lifelong integrity.</p>
+              </div>
+            </div>
+
+            <div class="flex gap-5">
+              <span class="font-serif text-2xl text-stone-400 font-normal">03</span>
+              <div>
+                <h4 class="text-xs tracking-luxury font-semibold uppercase text-stone-900 mb-1">FIVE-STAGE EDGE PAINTING</h4>
+                <p class="text-xs text-stone-600 leading-relaxed font-light">Edges are hand-sanded, stained, and heat-sealed five distinct times for a seamless, mirror-smooth contour.</p>
+              </div>
+            </div>
+
+            <div class="flex gap-5">
+              <span class="font-serif text-2xl text-stone-400 font-normal">04</span>
+              <div>
+                <h4 class="text-xs tracking-luxury font-semibold uppercase text-stone-900 mb-1">SOLID BRASS CUSTOM EMBLEM</h4>
+                <p class="text-xs text-stone-600 leading-relaxed font-light">The Dalmare cursive emblem is precision-milled from solid brass and polished to a jewelry-grade sheen.</p>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Right: Artisan Image -->
+        <div class="lg:col-span-6 order-1 lg:order-2">
+          <div class="relative aspect-[4/3] rounded shadow-xl overflow-hidden">
+            <img 
+              src="assets/images/atelier-craft.jpg" 
+              alt="Dalmare Craftsman hand-stitching luxury suede leather bag" 
+              class="w-full h-full object-cover filter brightness-[0.98]"
+            />
+            <div class="absolute top-4 left-4 bg-white/90 backdrop-blur-md px-3 py-1 text-[9px] tracking-ultra font-semibold uppercase text-stone-800">
+              HANDMADE IN FLORENCE
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       CLIENT CONCIERGE & PRIVILEGES BAR
+       ======================================================================== -->
+  <section class="bg-dalmare-cream py-14 px-6 md:px-12 border-y border-stone-300/70">
+    <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+      
+      <div class="flex flex-col items-center">
+        <svg class="w-6 h-6 text-stone-800 mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.25V4.875A1.875 1.875 0 0012.375 3h-6.75A1.875 1.875 0 003.75 4.875v9.375"></path></svg>
+        <h5 class="text-[10px] tracking-ultra uppercase font-semibold text-stone-900 mb-1">GLOBAL EXPRESS DELIVERY</h5>
+        <p class="text-[10px] text-stone-500 font-light">Complimentary tracked courier via DHL Express</p>
+      </div>
+
+      <div class="flex flex-col items-center">
+        <svg class="w-6 h-6 text-stone-800 mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 11.25v8.25a1.5 1.5 0 01-1.5 1.5H4.5a1.5 1.5 0 01-1.5-1.5v-8.25M21 11.25l-9-6-9 6m18 0v-2.25A2.25 2.25 0 0018.75 6.75h-1.5"></path></svg>
+        <h5 class="text-[10px] tracking-ultra uppercase font-semibold text-stone-900 mb-1">SIGNATURE PRESENTATION</h5>
+        <p class="text-[10px] text-stone-500 font-light">Collector gift box, silk dust bag & serial card</p>
+      </div>
+
+      <div class="flex flex-col items-center">
+        <svg class="w-6 h-6 text-stone-800 mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"></path></svg>
+        <h5 class="text-[10px] tracking-ultra uppercase font-semibold text-stone-900 mb-1">LIFETIME CRAFT WARRANTY</h5>
+        <p class="text-[10px] text-stone-500 font-light">Florentine atelier restoration and care</p>
+      </div>
+
+      <div class="flex flex-col items-center">
+        <svg class="w-6 h-6 text-stone-800 mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <h5 class="text-[10px] tracking-ultra uppercase font-semibold text-stone-900 mb-1">PRIVATE SALON CONCIERGE</h5>
+        <p class="text-[10px] text-stone-500 font-light">Dedicated personal styling advisor</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       VIP SALON ACCESS / NEWSLETTER
+       ======================================================================== -->
+  <section class="bg-dalmare-dark text-white py-20 px-6 md:px-12 text-center relative overflow-hidden">
+    <div class="max-w-2xl mx-auto relative z-10">
+      <p class="text-xs tracking-ultra text-dalmare-gold font-medium uppercase mb-3">
+        CONFIDENTIAL DROPS
+      </p>
+      <h3 class="font-serif text-3xl md:text-4xl font-normal mb-4">
+        Join The Dalmare Salon
+      </h3>
+      <p class="text-xs text-stone-300 font-light leading-relaxed mb-8 max-w-lg mx-auto">
+        Receive private invitations to confidential runway presentations, archive private sales, and first allocation on future collection releases.
+      </p>
+      <form onsubmit="event.preventDefault(); showToast('Welcome to the Dalmare Salon.'); this.reset();" class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+        <input 
+          type="email" 
+          placeholder="ENTER YOUR EMAIL" 
+          required
+          class="bg-white/10 border border-white/20 text-white placeholder-white/50 text-xs px-4 py-3 tracking-widest focus:outline-none focus:border-dalmare-gold flex-1"
+        />
+        <button type="submit" class="btn-luxury-light whitespace-nowrap">
+          REQUEST ACCESS
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       LUXURY FOOTER
+       ======================================================================== -->
+  <footer class="bg-[#110703] text-stone-400 py-16 px-6 md:px-12 border-t border-white/10 text-xs">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
+      
+      <!-- Brand column -->
+      <div class="md:col-span-1">
+        <a href="#" class="font-serif text-2xl tracking-[0.25em] text-white block mb-4 uppercase">DALMARE</a>
+        <p class="text-[11px] leading-relaxed text-stone-400 mb-4 font-light">
+          A dialogue between regal African heritage and generational Italian leather craft.
+        </p>
+        <p class="text-[10px] text-stone-500 uppercase tracking-widest">
+          © 2026 DALMARE ATELIER. ALL RIGHTS RESERVED.
+        </p>
+      </div>
+
+      <!-- Flagship Boutiques -->
+      <div>
+        <h6 class="text-[11px] tracking-ultra uppercase text-white font-medium mb-4">FLAGSHIP BOUTIQUES</h6>
+        <ul class="space-y-3 text-[11px] text-stone-400 font-light">
+          <li><strong>LAGOS:</strong> 14 Ahmadu Bello Way, Victoria Island</li>
+          <li><strong>LONDON:</strong> 28 Mount Street, Mayfair</li>
+          <li><strong>PARIS:</strong> 18 Rue du Faubourg Saint-Honoré</li>
+          <li><strong>MILAN:</strong> Via Montenapoleone 8</li>
+        </ul>
+      </div>
+
+      <!-- Client Services -->
+      <div>
+        <h6 class="text-[11px] tracking-ultra uppercase text-white font-medium mb-4">CLIENT SERVICES</h6>
+        <ul class="space-y-2 text-[11px] text-stone-400 font-light">
+          <li><a href="#" class="hover:text-white transition-colors">Bespoke Monogramming</a></li>
+          <li><a href="#" class="hover:text-white transition-colors">Track Your Order</a></li>
+          <li><a href="#" class="hover:text-white transition-colors">Complimentary Returns & Exchanges</a></li>
+          <li><a href="#" class="hover:text-white transition-colors">Leather Care & Restoration</a></li>
+          <li><a href="#" class="hover:text-white transition-colors">Book a Private Appointment</a></li>
+        </ul>
+      </div>
+
+      <!-- Legal & Authentication -->
+      <div>
+        <h6 class="text-[11px] tracking-ultra uppercase text-white font-medium mb-4">AUTHENTICITY</h6>
+        <p class="text-[11px] text-stone-400 font-light leading-relaxed mb-4">
+          Every DALMARE piece is registered with a serialized NFC chip embedded within the interior lining to certify provenance and authenticity.
+        </p>
+        <div class="flex items-center gap-4 text-white">
+          <span class="text-[10px] tracking-luxury uppercase text-dalmare-gold">INSTAGRAM</span>
+          <span class="text-stone-600">•</span>
+          <span class="text-[10px] tracking-luxury uppercase text-dalmare-gold">VOGUE ARCHIVE</span>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       SLIDE-OUT SHOPPING BAG / CART DRAWER
+       ======================================================================== -->
+  <div id="drawer-backdrop" onclick="closeDrawers()" class="drawer-backdrop fixed inset-0 bg-black/60 backdrop-blur-sm z-50"></div>
+
+  <div id="cart-drawer" class="drawer-panel fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 flex flex-col shadow-2xl">
+    
+    <!-- Drawer Header -->
+    <div class="p-6 border-b border-stone-200 flex items-center justify-between bg-dalmare-cream">
+      <div>
+        <h3 class="font-serif text-2xl tracking-wide text-stone-900">YOUR SHOPPING BAG</h3>
+        <p class="text-[10px] tracking-widest text-stone-500 uppercase mt-0.5">COMPLIMENTARY INSURED EXPRESS SHIPPING</p>
+      </div>
+      <button onclick="closeDrawers()" class="p-2 text-stone-500 hover:text-stone-900 transition-colors" aria-label="Close Bag">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+    </div>
+
+    <!-- Free Shipping Progress -->
+    <div class="bg-stone-900 text-stone-200 px-6 py-2.5 text-[10px] tracking-wider uppercase flex items-center justify-between">
+      <span>VIP STATUS: COMPLIMENTARY COURIER</span>
+      <span class="text-dalmare-gold font-mono">100% UNLOCKED</span>
+    </div>
+
+    <!-- Items List Container -->
+    <div id="cart-items-list" class="flex-1 overflow-y-auto p-6 space-y-4">
+      <!-- Dynamic cart items rendered by main.js -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="cart-empty-state" class="hidden flex-1 p-8 text-center flex flex-col items-center justify-center">
+      <svg class="w-12 h-12 text-stone-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+      <h4 class="font-serif text-xl text-stone-800 mb-1">Your bag is currently empty</h4>
+      <p class="text-xs text-stone-500 font-light mb-6">Explore the debut collection and select your signature piece.</p>
+      <button onclick="closeDrawers()" class="btn-luxury-dark">EXPLORE SHOP</button>
+    </div>
+
+    <!-- Drawer Footer / Checkout -->
+    <div id="cart-footer" class="p-6 border-t border-stone-200 bg-dalmare-cream">
+      
+      <!-- Subtotal -->
+      <div class="flex justify-between items-baseline mb-4">
+        <span class="text-xs tracking-ultra uppercase text-stone-600 font-medium">ESTIMATED SUBTOTAL</span>
+        <span id="cart-subtotal" class="font-serif text-2xl text-stone-950 font-normal">₦300,000</span>
+      </div>
+
+      <p class="text-[10px] text-stone-500 font-light mb-4">
+        Taxes and customs duties calculated at checkout. Includes Dalmare Certificate of Authenticity and silk preservation dust bag.
+      </p>
+
+      <button onclick="showToast('Proceeding to Secure Checkout...');" class="w-full bg-stone-950 hover:bg-stone-800 text-white py-4 text-xs tracking-ultra uppercase font-medium transition-colors mb-3">
+        PROCEED TO CHECKOUT
+      </button>
+
+      <button onclick="closeDrawers()" class="w-full border border-stone-300 hover:border-stone-900 text-stone-700 hover:text-stone-900 py-3 text-[10px] tracking-luxury uppercase transition-colors">
+        CONTINUE SHOPPING
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- ========================================================================
+       QUICK VIEW / PRODUCT DETAILS MODAL
+       ======================================================================== -->
+  <div id="quickview-modal" class="modal-overlay fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4 md:p-8">
+    
+    <div class="modal-content bg-white max-w-4xl w-full max-h-[90vh] overflow-y-auto rounded shadow-2xl relative grid grid-cols-1 md:grid-cols-2">
+      
+      <!-- Close Button -->
+      <button onclick="closeQuickView()" class="absolute top-4 right-4 z-10 p-2 text-stone-500 hover:text-stone-950 bg-white/80 rounded-full" aria-label="Close Modal">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+
+      <!-- Left: Product Image Preview -->
+      <div class="bg-dalmare-cream p-8 flex flex-col items-center justify-center border-b md:border-b-0 md:border-r border-stone-200">
+        <img id="modal-product-img" src="assets/images/bag-yellow.png" alt="Dalmare Signature Bag" class="max-h-64 object-contain filter drop-shadow-xl" />
+        <span class="text-[9px] tracking-ultra text-stone-500 uppercase mt-4">ITALIAN HAND-STITCHED SUEDE</span>
+      </div>
+
+      <!-- Right: Detailed Specs & Customizer -->
+      <div class="p-8 flex flex-col justify-between">
+        <div>
+          <span class="text-[10px] tracking-ultra text-dalmare-gold font-semibold uppercase block mb-1">THE DEBUT RUN</span>
+          <h3 id="modal-product-title" class="font-serif text-3xl text-stone-900 mb-2">DALMARE SIGNATURE</h3>
+          <p id="modal-product-price" class="text-base font-sans tracking-widest text-stone-800 font-medium mb-4">₦300,000</p>
+          <p id="modal-product-variant" class="text-xs text-stone-500 uppercase tracking-widest mb-6 font-medium">OCHRE SAFFRON • 24K BRUSHED GOLD</p>
+
+          <p class="text-xs text-stone-600 leading-relaxed font-light mb-6">
+            The definitive cross-body silhouette. Hand-sculpted in Italy from velvet French calf suede, adorned with hand-riveted geometric studs, solid brass frogging, and the signature cursive Dalmare metal emblem.
+          </p>
+
+          <!-- Specifications List -->
+          <div class="border-t border-stone-200 pt-4 mb-6">
+            <h5 class="text-[10px] tracking-ultra uppercase text-stone-900 font-semibold mb-2">ATELIER SPECIFICATIONS</h5>
+            <ul class="text-[11px] text-stone-600 space-y-1.5 font-light">
+              <li>• Dimensions: 24.5cm W x 15cm H x 7cm D</li>
+              <li>• French Velvet Calfskin Suede with Bonded Lambskin</li>
+              <li>• 24K Gold Plated Brass & Palladium Hardware</li>
+              <li>• Detachable & Adjustable Braided Crossbody Strap</li>
+              <li>• Serialized NFC Chip Authenticity Verification</li>
+            </ul>
+          </div>
+        </div>
+
+        <div>
+          <button onclick="addToCart(); closeQuickView();" class="w-full bg-stone-950 hover:bg-stone-800 text-white py-4 text-xs tracking-ultra uppercase font-medium transition-colors">
+            ADD TO BAG • COMPLIMENTARY SHIPPING
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ========================================================================
+       SEARCH OVERLAY DRAWER
+       ======================================================================== -->
+  <div id="search-drawer" class="drawer-panel fixed top-0 right-0 h-full w-full max-w-lg bg-stone-950 text-white z-50 flex flex-col shadow-2xl p-8">
+    <div class="flex justify-between items-center mb-10">
+      <span class="text-[10px] tracking-ultra text-dalmare-gold uppercase">DALMARE ARCHIVE SEARCH</span>
+      <button onclick="closeDrawers()" class="text-stone-400 hover:text-white p-2">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+    </div>
+
+    <div class="relative mb-8">
+      <input 
+        type="text" 
+        placeholder="SEARCH COLLECTIONS, LEATHERS, SHADES..." 
+        class="w-full bg-transparent border-b border-stone-700 pb-3 text-lg font-serif text-white placeholder-stone-600 focus:outline-none focus:border-dalmare-gold tracking-wide"
+      />
+    </div>
+
+    <div>
+      <h6 class="text-[10px] tracking-ultra uppercase text-stone-500 mb-4">POPULAR INQUIRIES</h6>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <button onclick="closeDrawers();" class="px-3 py-1.5 border border-stone-800 hover:border-dalmare-gold text-stone-300 hover:text-white transition-colors">Dalmare Signature Ochre</button>
+        <button onclick="closeDrawers();" class="px-3 py-1.5 border border-stone-800 hover:border-dalmare-gold text-stone-300 hover:text-white transition-colors">Noir Obsidian Studded</button>
+        <button onclick="closeDrawers();" class="px-3 py-1.5 border border-stone-800 hover:border-dalmare-gold text-stone-300 hover:text-white transition-colors">Cognac Terracotta</button>
+        <button onclick="closeDrawers();" class="px-3 py-1.5 border border-stone-800 hover:border-dalmare-gold text-stone-300 hover:text-white transition-colors">Debut Campaign Lookbook</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MOBILE NAVIGATION DRAWER
+       ======================================================================== -->
+  <div id="mobile-menu-drawer" class="drawer-left-panel fixed top-0 left-0 h-full w-full max-w-sm bg-stone-950 text-white z-50 flex flex-col justify-between p-8 shadow-2xl">
+    <div>
+      <div class="flex justify-between items-center mb-12">
+        <span class="font-serif text-2xl tracking-[0.25em] text-white uppercase">DALMARE</span>
+        <button onclick="closeDrawers()" class="text-stone-400 hover:text-white p-2">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <nav class="space-y-6">
+        <a href="#collection" onclick="closeDrawers()" class="block font-serif text-2xl hover:text-dalmare-gold transition-colors tracking-wide">01. SHOP</a>
+        <a href="#collection" onclick="closeDrawers()" class="block font-serif text-2xl hover:text-dalmare-gold transition-colors tracking-wide">02. THE SIGNATURE</a>
+        <a href="#brand" onclick="closeDrawers()" class="block font-serif text-2xl hover:text-dalmare-gold transition-colors tracking-wide">03. EDITORIAL LOOKBOOK</a>
+        <a href="#details" onclick="closeDrawers()" class="block font-serif text-2xl hover:text-dalmare-gold transition-colors tracking-wide">04. CRAFTSMANSHIP</a>
+        <a href="#brand" onclick="closeDrawers()" class="block font-serif text-2xl hover:text-dalmare-gold transition-colors tracking-wide">05. THE ATELIER</a>
+      </nav>
+    </div>
+
+    <div class="pt-8 border-t border-stone-800 text-xs text-stone-400 space-y-3">
+      <div class="flex items-center justify-between">
+        <span class="tracking-ultra text-[10px] uppercase">CURRENCY:</span>
+        <span class="font-mono text-white">NGN (₦)</span>
+      </div>
+      <p class="text-[10px] tracking-widest uppercase text-stone-500">LAGOS • LONDON • PARIS • MILAN</p>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       TOAST NOTIFICATION COMPONENT
+       ======================================================================== -->
+  <div id="toast-notification" class="toast-notice fixed bottom-6 right-6 z-50 max-w-sm bg-stone-950 text-white px-5 py-4 shadow-2xl border-l-2 border-dalmare-gold flex items-center gap-3">
+    <div class="w-2 h-2 rounded-full bg-dalmare-gold flex-shrink-0 animate-ping"></div>
+    <span id="toast-message" class="text-xs font-light tracking-wide text-stone-200">Added to bag</span>
+  </div>
+
+  <!-- Main JavaScript interactions -->
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

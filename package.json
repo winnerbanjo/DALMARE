@@ -1,0 +1,13 @@
+{
+  "name": "dalmare-luxury-store",
+  "version": "1.0.0",
+  "description": "DALMARE Luxury High-Fashion E-Commerce Frontend",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve -l 3000 .",
+    "dev": "npx serve -l 3000 ."
+  },
+  "keywords": ["luxury", "fashion", "dalmare", "ecommerce", "handbags"],
+  "author": "DALMARE",
+  "license": "MIT"
+}

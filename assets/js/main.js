@@ -1,0 +1,375 @@
+/**
+ * DALMARE Atelier E-Commerce - Core Interactions
+ * State management, luxury transitions, cart drawer, currency converter
+ */
+
+// 1. PRODUCT CATALOG & STATE
+const PRODUCTS = {
+  signature: {
+    id: "dalmare-signature",
+    name: "DALMARE SIGNATURE",
+    collection: "THE DEBUT COLLECTION",
+    basePriceNGN: 300000,
+    description: "The definitive cross-body silhouette. Hand-sculpted in Italy from velvet French calf suede, adorned with hand-riveted geometric studs, solid brass frogging, and the signature cursive Dalmare metal emblem.",
+    details: [
+      "Material: 100% French Calfskin Velvet Suede",
+      "Lining: Bonded Italian Lambskin Microfiber",
+      "Hardware: 24k Gold-Plated Brass & Hand-Polished Palladium",
+      "Dimensions: 24.5cm W x 15cm H x 7cm D",
+      "Strap: Adjustable & detachable braided suede shoulder strap (48cm - 58cm drop)",
+      "Closure: Dual concealed magnetic front flap closures",
+      "Interior: Dual main compartments, center zip pocket, dedicated card slot",
+      "Crafted in Florence, Italy • Limited Edition Debut Run"
+    ],
+    variants: [
+      {
+        id: "yellow",
+        name: "Ochre Saffron",
+        colorHex: "#C6811A",
+        image: "assets/images/bag-yellow.png",
+        hardware: "24K Brushed Gold",
+        stock: 9,
+        tag: "As seen in Debut Campaign"
+      },
+      {
+        id: "black",
+        name: "Noir Obsidian",
+        colorHex: "#111111",
+        image: "assets/images/bag-black.png",
+        hardware: "Polished Palladium & Chrome",
+        stock: 5,
+        tag: "Limited Runway Edition"
+      },
+      {
+        id: "cognac",
+        name: "Cognac Terracotta",
+        colorHex: "#6D330E",
+        image: "assets/images/bag-cognac.png",
+        hardware: "Warm Antique Brass",
+        stock: 12,
+        tag: "Classic Atelier Tone"
+      }
+    ]
+  }
+};
+
+// Currency Exchange Rates (Base: NGN)
+const CURRENCIES = {
+  NGN: { symbol: "₦", rate: 1, label: "NGN (₦)", locale: "en-NG", fractionDigits: 0 },
+  USD: { symbol: "$", rate: 0.00067, label: "USD ($)", locale: "en-US", fractionDigits: 0 },
+  EUR: { symbol: "€", rate: 0.00062, label: "EUR (€)", locale: "de-DE", fractionDigits: 0 },
+  GBP: { symbol: "£", rate: 0.00053, label: "GBP (£)", locale: "en-GB", fractionDigits: 0 }
+};
+
+// App State
+let state = {
+  currentCurrency: "NGN",
+  selectedVariant: PRODUCTS.signature.variants[0],
+  cart: [
+    {
+      productId: "dalmare-signature",
+      variantId: "yellow",
+      quantity: 1,
+      name: "DALMARE SIGNATURE",
+      variantName: "Ochre Saffron",
+      colorHex: "#C6811A",
+      image: "assets/images/bag-yellow.png",
+      basePriceNGN: 300000
+    }
+  ]
+};
+
+// Load Cart from LocalStorage if available
+try {
+  const savedCart = localStorage.getItem("dalmare_cart");
+  if (savedCart) {
+    state.cart = JSON.parse(savedCart);
+  }
+} catch (e) {
+  console.warn("Storage access restricted");
+}
+
+function saveCart() {
+  try {
+    localStorage.setItem("dalmare_cart", JSON.stringify(state.cart));
+  } catch (e) {}
+}
+
+// 2. CURRENCY FORMATTER
+function formatPrice(amountNGN, currencyKey = state.currentCurrency) {
+  const curr = CURRENCIES[currencyKey] || CURRENCIES.NGN;
+  const converted = Math.round(amountNGN * curr.rate);
+  return `${curr.symbol}${converted.toLocaleString(curr.locale)}`;
+}
+
+// 3. UI UPDATERS
+function updateVariantDisplay(variant) {
+  state.selectedVariant = variant;
+
+  // Update Section 2 active bag indicator
+  document.querySelectorAll(".bag-item-card").forEach((card) => {
+    const varId = card.getAttribute("data-variant");
+    if (varId === variant.id) {
+      card.classList.add("active-bag");
+      card.style.transform = "translateY(-8px) scale(1.04)";
+    } else {
+      card.classList.remove("active-bag");
+      card.style.transform = "translateY(0) scale(1)";
+    }
+  });
+
+  // Update Variant Name badge & specs if present
+  const variantNameEl = document.getElementById("active-variant-name");
+  if (variantNameEl) {
+    variantNameEl.textContent = variant.name.toUpperCase();
+  }
+
+  const variantStockEl = document.getElementById("active-variant-stock");
+  if (variantStockEl) {
+    variantStockEl.textContent = `${variant.stock} PIECES AVAILABLE`;
+  }
+}
+
+function updatePricesInDOM() {
+  document.querySelectorAll("[data-price-ngn]").forEach((el) => {
+    const ngn = parseFloat(el.getAttribute("data-price-ngn"));
+    el.textContent = formatPrice(ngn);
+  });
+}
+
+function renderCart() {
+  const cartContainer = document.getElementById("cart-items-list");
+  const cartBadge = document.getElementById("cart-badge-count");
+  const cartSubtotal = document.getElementById("cart-subtotal");
+  const cartEmpty = document.getElementById("cart-empty-state");
+  const cartFooter = document.getElementById("cart-footer");
+
+  const totalCount = state.cart.reduce((sum, item) => sum + item.quantity, 0);
+  const totalNGN = state.cart.reduce((sum, item) => sum + item.basePriceNGN * item.quantity, 0);
+
+  if (cartBadge) {
+    cartBadge.textContent = totalCount;
+    cartBadge.style.display = totalCount > 0 ? "flex" : "none";
+  }
+
+  if (cartSubtotal) {
+    cartSubtotal.textContent = formatPrice(totalNGN);
+  }
+
+  if (!cartContainer) return;
+
+  if (state.cart.length === 0) {
+    if (cartEmpty) cartEmpty.style.display = "block";
+    if (cartFooter) cartFooter.style.display = "none";
+    cartContainer.innerHTML = "";
+    return;
+  }
+
+  if (cartEmpty) cartEmpty.style.display = "none";
+  if (cartFooter) cartFooter.style.display = "block";
+
+  cartContainer.innerHTML = state.cart
+    .map(
+      (item, idx) => `
+    <div class="flex gap-4 py-4 border-b border-stone-200/80 items-center">
+      <div class="w-20 h-20 bg-[#F6F1ED] p-2 flex items-center justify-center flex-shrink-0 border border-stone-200">
+        <img src="${item.image}" alt="${item.name}" class="max-h-full max-w-full object-contain" />
+      </div>
+      <div class="flex-1 min-w-0">
+        <h4 class="font-serif text-base tracking-wide text-stone-900 truncate">${item.name}</h4>
+        <p class="text-[10px] tracking-widest text-stone-500 uppercase mt-0.5">${item.variantName}</p>
+        <p class="text-xs font-medium tracking-wider text-stone-800 mt-1">${formatPrice(item.basePriceNGN)}</p>
+        <div class="flex items-center gap-3 mt-2">
+          <button onclick="decrementCartItem(${idx})" class="w-6 h-6 border border-stone-300 text-stone-600 hover:border-stone-900 flex items-center justify-center text-xs transition-colors">-</button>
+          <span class="text-xs font-mono">${item.quantity}</span>
+          <button onclick="incrementCartItem(${idx})" class="w-6 h-6 border border-stone-300 text-stone-600 hover:border-stone-900 flex items-center justify-center text-xs transition-colors">+</button>
+        </div>
+      </div>
+      <button onclick="removeCartItem(${idx})" class="text-stone-400 hover:text-stone-900 p-2 text-xs uppercase tracking-widest transition-colors" title="Remove">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+    </div>
+  `
+    )
+    .join("");
+}
+
+// 4. CART ACTIONS
+window.addToCart = function (variantId = null) {
+  const variant = variantId
+    ? PRODUCTS.signature.variants.find((v) => v.id === variantId)
+    : state.selectedVariant;
+
+  const existing = state.cart.find(
+    (item) => item.productId === PRODUCTS.signature.id && item.variantId === variant.id
+  );
+
+  if (existing) {
+    existing.quantity += 1;
+  } else {
+    state.cart.push({
+      productId: PRODUCTS.signature.id,
+      variantId: variant.id,
+      quantity: 1,
+      name: PRODUCTS.signature.name,
+      variantName: variant.name,
+      colorHex: variant.colorHex,
+      image: variant.image,
+      basePriceNGN: PRODUCTS.signature.basePriceNGN
+    });
+  }
+
+  saveCart();
+  renderCart();
+  showToast(`Added DALMARE Signature (${variant.name}) to your Bag.`);
+  openDrawer("cart-drawer");
+};
+
+window.incrementCartItem = function (index) {
+  if (state.cart[index]) {
+    state.cart[index].quantity += 1;
+    saveCart();
+    renderCart();
+  }
+};
+
+window.decrementCartItem = function (index) {
+  if (state.cart[index]) {
+    if (state.cart[index].quantity > 1) {
+      state.cart[index].quantity -= 1;
+    } else {
+      state.cart.splice(index, 1);
+    }
+    saveCart();
+    renderCart();
+  }
+};
+
+window.removeCartItem = function (index) {
+  if (state.cart[index]) {
+    state.cart.splice(index, 1);
+    saveCart();
+    renderCart();
+    showToast("Item removed from bag.");
+  }
+};
+
+// 5. TOAST NOTIFICATIONS
+let toastTimeout;
+window.showToast = function (message) {
+  const toast = document.getElementById("toast-notification");
+  const msgEl = document.getElementById("toast-message");
+  if (!toast || !msgEl) return;
+
+  msgEl.textContent = message;
+  toast.classList.add("show");
+
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 3500);
+};
+
+// 6. DRAWERS & MODALS
+window.openDrawer = function (id) {
+  const backdrop = document.getElementById("drawer-backdrop");
+  const drawer = document.getElementById(id);
+  if (backdrop && drawer) {
+    backdrop.classList.add("open");
+    drawer.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+};
+
+window.closeDrawers = function () {
+  const backdrop = document.getElementById("drawer-backdrop");
+  if (backdrop) backdrop.classList.remove("open");
+
+  document.querySelectorAll(".drawer-panel, .drawer-left-panel").forEach((panel) => {
+    panel.classList.remove("open");
+  });
+  document.body.style.overflow = "";
+};
+
+window.openQuickView = function () {
+  const modal = document.getElementById("quickview-modal");
+  const variant = state.selectedVariant;
+
+  const modalImg = document.getElementById("modal-product-img");
+  const modalTitle = document.getElementById("modal-product-title");
+  const modalPrice = document.getElementById("modal-product-price");
+  const modalVariant = document.getElementById("modal-product-variant");
+
+  if (modalImg) modalImg.src = variant.image;
+  if (modalTitle) modalTitle.textContent = PRODUCTS.signature.name;
+  if (modalPrice) modalPrice.textContent = formatPrice(PRODUCTS.signature.basePriceNGN);
+  if (modalVariant) modalVariant.textContent = `${variant.name} • ${variant.hardware}`;
+
+  if (modal) {
+    modal.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+};
+
+window.closeQuickView = function () {
+  const modal = document.getElementById("quickview-modal");
+  if (modal) {
+    modal.classList.remove("open");
+    document.body.style.overflow = "";
+  }
+};
+
+// 7. INITIALIZATION ON DOM LOAD
+document.addEventListener("DOMContentLoaded", () => {
+  // Navigation scroll behavior
+  const nav = document.getElementById("main-nav");
+  window.addEventListener("scroll", () => {
+    if (window.scrollY > 50) {
+      nav.classList.add("scrolled");
+    } else {
+      nav.classList.remove("scrolled");
+    }
+  });
+
+  // Currency select handler
+  const currencySelect = document.getElementById("currency-selector");
+  if (currencySelect) {
+    currencySelect.value = state.currentCurrency;
+    currencySelect.addEventListener("change", (e) => {
+      state.currentCurrency = e.target.value;
+      updatePricesInDOM();
+      renderCart();
+      showToast(`Currency updated to ${state.currentCurrency}`);
+    });
+  }
+
+  // Bag cards interactive selection
+  document.querySelectorAll(".bag-item-card").forEach((card) => {
+    card.addEventListener("click", () => {
+      const variantId = card.getAttribute("data-variant");
+      const variant = PRODUCTS.signature.variants.find((v) => v.id === variantId);
+      if (variant) {
+        updateVariantDisplay(variant);
+      }
+    });
+  });
+
+  // Set default variant
+  updateVariantDisplay(PRODUCTS.signature.variants[0]);
+  updatePricesInDOM();
+  renderCart();
+
+  // Scroll Reveal Observer
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+        }
+      });
+    },
+    { threshold: 0.1 }
+  );
+
+  document.querySelectorAll(".reveal-on-scroll").forEach((el) => observer.observe(el));
+});
