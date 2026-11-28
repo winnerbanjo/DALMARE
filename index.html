@@ -754,10 +754,10 @@
           <label class="block text-[10px] tracking-luxury uppercase text-stone-700 font-medium mb-2">Payment Method</label>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label class="border border-stone-300 p-3 rounded flex items-center gap-3 cursor-pointer hover:border-stone-900">
-              <input type="radio" name="payment_method" value="nile_gateway" checked class="text-stone-900 focus:ring-0" />
+              <input type="radio" name="payment_method" value="bank_transfer" checked class="text-stone-900 focus:ring-0" />
               <div>
-                <span class="text-xs font-semibold block text-stone-900">Pay Online via Nile</span>
-                <span class="text-[10px] text-stone-500 block">Cards, Bank Transfer, Paystack</span>
+                <span class="text-xs font-semibold block text-stone-900">Bank Transfer</span>
+                <span class="text-[10px] text-stone-500 block">Moniepoint — Instant confirmation</span>
               </div>
             </label>
             <label class="border border-stone-300 p-3 rounded flex items-center gap-3 cursor-pointer hover:border-stone-900">
@@ -767,6 +767,20 @@
                 <span class="text-[10px] text-stone-500 block">Direct with +2348146891037</span>
               </div>
             </label>
+          </div>
+
+          <!-- Bank Transfer Details (shown when bank_transfer selected) -->
+          <div id="bank-transfer-details" class="mt-4 p-4 bg-stone-50 border border-stone-200 rounded text-xs space-y-1">
+            <p class="text-[10px] tracking-ultra uppercase text-dalmare-gold font-semibold mb-2">Bank Account Details</p>
+            <div class="flex justify-between"><span class="text-stone-500">Bank</span><span class="font-semibold text-stone-900">Moniepoint MFB</span></div>
+            <div class="flex justify-between"><span class="text-stone-500">Account Name</span><span class="font-semibold text-stone-900">Dalmare Elegance Designs</span></div>
+            <div class="flex justify-between items-center">
+              <span class="text-stone-500">Account Number</span>
+              <span class="font-semibold text-stone-900 font-mono tracking-widest">3009551631
+                <button type="button" onclick="navigator.clipboard.writeText('3009551631').then(()=>showToast('Account number copied!'))" class="ml-2 text-dalmare-gold underline text-[10px]">Copy</button>
+              </span>
+            </div>
+            <p class="text-[10px] text-stone-500 pt-2 border-t border-stone-200 mt-2">After payment, click <strong>Confirm & Pay</strong> and we'll verify your transfer via WhatsApp within 10 minutes.</p>
           </div>
         </div>
 

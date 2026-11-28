@@ -412,7 +412,6 @@ window.handleCheckoutSubmit = async function (e) {
   const customer = { name, email, phone, address, state: stateVal };
 
   if (paymentMethod === "whatsapp") {
-    // Open instant WhatsApp order with Nile merchant
     const waUrl = window.nileClient.getWhatsAppCheckoutUrl(state.cart, customer);
     window.open(waUrl, "_blank");
     showToast("Opening WhatsApp with your order summary...");
@@ -420,67 +419,35 @@ window.handleCheckoutSubmit = async function (e) {
     return;
   }
 
-  // Nile API Gateway Checkout
-  const submitBtn = document.getElementById("btn-submit-order");
-  if (submitBtn) {
-    submitBtn.disabled = true;
-    submitBtn.innerHTML = "Processing with Nile…";
-  }
-
-  showToast("Creating checkout order on Nile API...");
-
-  try {
-    const checkoutRes = await window.nileClient.createCheckout({
-      name,
-      email,
-      phone,
-      address,
-      state: stateVal,
-      city: "Lagos",
-      country: "NG",
-      items: state.cart.map((item) => ({
-        productId: item.productId,
-        productName: `${item.name} - ${item.variantName}`,
-        productPrice: item.basePriceNGN,
-        quantity: item.quantity,
-        productImage: item.image,
-        variantName: item.variantName
-      }))
+  if (paymentMethod === "bank_transfer") {
+    // Build a WhatsApp message confirming the bank transfer
+    const totalNGN = state.cart.reduce((sum, item) => sum + (item.basePriceNGN || 300000) * item.quantity, 0);
+    let message = `*DALMARE — BANK TRANSFER ORDER*\n`;
+    message += `_Customer has selected Bank Transfer payment_\n\n`;
+    message += `*CLIENT DETAILS:*\n`;
+    message += `• Name: ${name}\n`;
+    message += `• Email: ${email}\n`;
+    message += `• Phone: ${phone}\n`;
+    message += `• Address: ${address}, ${stateVal}\n\n`;
+    message += `*ORDER ITEMS:*\n`;
+    state.cart.forEach((item, i) => {
+      message += `${i + 1}. *${item.name}* (${item.variantName || "Signature"})\n`;
+      message += `   Qty: ${item.quantity} × ₦${(item.basePriceNGN || 300000).toLocaleString("en-NG")}\n`;
     });
+    message += `\n*TOTAL: ₦${totalNGN.toLocaleString("en-NG")}*\n\n`;
+    message += `*PAYMENT: Bank Transfer to Moniepoint MFB*\n`;
+    message += `Account: Dalmare Elegance Designs Businesses\n`;
+    message += `Account No: 3009551631\n\n`;
+    message += `Please confirm receipt of payment and arrange dispatch.`;
 
-    console.log("[Nile Checkout Response]", checkoutRes);
-
-    if (checkoutRes && checkoutRes.success && checkoutRes.responseObject) {
-      const orderId = checkoutRes.responseObject.orderId || checkoutRes.responseObject.id;
-      showToast(`Order created on Nile (#${orderId}). Initializing payment…`);
-
-      if (orderId) {
-        const payRes = await window.nileClient.startPayment(orderId);
-        if (payRes && payRes.success && payRes.responseObject && payRes.responseObject.authorizationUrl) {
-          window.location.href = payRes.responseObject.authorizationUrl;
-          return;
-        }
-      }
-    }
-
-    // Graceful fallback to direct merchant payment & WhatsApp confirmation
-    const waUrl = window.nileClient.getWhatsAppCheckoutUrl(state.cart, customer);
-    showToast("Order initiated! Connecting to boutique concierge for confirmation…");
+    const encoded = encodeURIComponent(message);
+    const waUrl = `https://wa.me/2348146891037?text=${encoded}`;
+    showToast("Order confirmed! Sending transfer details to our concierge…");
     setTimeout(() => {
       window.open(waUrl, "_blank");
       closeCheckoutModal();
     }, 1200);
-  } catch (err) {
-    console.error("Checkout failed:", err);
-    showToast("Connecting to WhatsApp concierge…");
-    const waUrl = window.nileClient.getWhatsAppCheckoutUrl(state.cart, customer);
-    window.open(waUrl, "_blank");
-    closeCheckoutModal();
-  } finally {
-    if (submitBtn) {
-      submitBtn.disabled = false;
-      submitBtn.innerHTML = "CONFIRM & PAY";
-    }
+    return;
   }
 };
 
@@ -561,4 +528,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Sync with Nile Backend
   syncNileBackend();
+
+  // Toggle bank transfer details based on payment method selection
+  document.querySelectorAll("input[name='payment_method']").forEach((radio) => {
+    radio.addEventListener("change", (e) => {
+      const bankDetails = document.getElementById("bank-transfer-details");
+      if (bankDetails) {
+        bankDetails.style.display = e.target.value === "bank_transfer" ? "block" : "none";
+      }
+    });
+  });
 });
