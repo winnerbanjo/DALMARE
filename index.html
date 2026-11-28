@@ -59,28 +59,28 @@
     <div class="max-w-7xl mx-auto px-6 md:px-12 py-5 flex items-center justify-between">
       
       <!-- Left Navigation Links (Exact) -->
-      <nav class="hidden md:flex items-center gap-8 lg:gap-10">
+      <nav class="hidden lg:flex items-center gap-8 lg:gap-10">
         <a href="collection.html" class="text-xs tracking-ultra uppercase text-white/90 hover:text-white transition-colors duration-200">SHOP</a>
         <a href="collection.html" class="text-xs tracking-ultra uppercase text-white/90 hover:text-white transition-colors duration-200">COLLECTION</a>
         <a href="brand.html" class="text-xs tracking-ultra uppercase text-white/90 hover:text-white transition-colors duration-200">THE BRAND</a>
       </nav>
 
-      <!-- Mobile Menu Button (Left on small screens) -->
-      <button onclick="openDrawer('mobile-menu-drawer')" class="md:hidden text-white/90 hover:text-white p-1" aria-label="Open menu">
+      <!-- Mobile/Tablet Menu Button (Left on small & tablet screens) -->
+      <button onclick="openDrawer('mobile-menu-drawer')" class="lg:hidden text-white/90 hover:text-white p-1" aria-label="Open menu">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"></path>
         </svg>
       </button>
 
       <!-- Center Logo (Exact high-fashion serif DALMARE) -->
-      <div class="text-center absolute left-1/2 -translate-x-1/2">
-        <a href="#" class="font-serif text-2xl md:text-3xl lg:text-4xl tracking-[0.25em] text-white font-normal hover:opacity-90 transition-opacity uppercase">
+      <div class="text-center absolute left-1/2 -translate-x-1/2 pointer-events-auto">
+        <a href="index.html" class="font-serif text-xl sm:text-2xl md:text-3xl lg:text-4xl tracking-[0.2em] sm:tracking-[0.25em] text-white font-normal hover:opacity-90 transition-opacity uppercase">
           DALMARE
         </a>
       </div>
 
       <!-- Right Action Icons (Exact) -->
-      <div class="flex items-center gap-5 md:gap-7 text-white/90">
+      <div class="flex items-center gap-4 sm:gap-6 md:gap-7 text-white/90">
         <!-- Search Icon -->
         <button onclick="openDrawer('search-drawer')" class="hover:text-white transition-colors p-1" aria-label="Search">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
@@ -96,8 +96,8 @@
           <span id="cart-badge-count" class="absolute -top-1 -right-1 bg-dalmare-gold text-[#111111] text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center font-mono">1</span>
         </button>
 
-        <!-- Hamburger Icon (Exact) -->
-        <button onclick="openDrawer('mobile-menu-drawer')" class="hover:text-white transition-colors p-1" aria-label="Navigation Menu">
+        <!-- Desktop Hamburger Icon -->
+        <button onclick="openDrawer('mobile-menu-drawer')" class="hidden lg:block hover:text-white transition-colors p-1" aria-label="Navigation Menu">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"></path>
           </svg>
@@ -112,34 +112,34 @@
        Background: Deep warm studio wood/leather with high fashion model
        Left: THE DEBUT COLLECTION / DALMARE SIGNATURE / A MODERN ICON / EXPLORE COLLECTION
        ======================================================================== -->
-  <section class="relative min-h-screen bg-dalmare-dark flex items-center pt-28 md:pt-36 pb-20 overflow-hidden">
+  <section class="relative min-h-screen bg-dalmare-dark flex items-center pt-24 sm:pt-28 md:pt-32 pb-20 overflow-hidden">
     
     <!-- Hero Background Layer & Lighting Vignette -->
     <div class="absolute inset-0 bg-gradient-to-r from-[#170a05] via-[#221008] to-[#120703] z-0"></div>
 
-    <!-- Editorial Model Image (Positioned on the right, bleeding seamlessly) -->
-    <div class="absolute right-0 top-0 bottom-0 w-full md:w-3/5 lg:w-1/2 z-0 overflow-hidden pointer-events-none">
+    <!-- Editorial Model Image (Positioned with authentic cutout & responsive focal framing) -->
+    <div class="absolute right-0 top-16 md:top-0 bottom-0 w-full md:w-3/5 lg:w-1/2 z-0 overflow-hidden pointer-events-none flex items-end justify-center md:justify-end">
       <img 
         src="assets/images/hero-model.png" 
         alt="Dalmare Debut Collection - Model with Signature Yellow Crossbody Bag" 
-        class="w-full h-full object-cover object-center md:object-right filter contrast-[1.03] brightness-[0.98]"
+        class="w-full h-full object-contain md:object-cover object-top sm:object-[center_15%] md:object-[left_20%] lg:object-[center_20%] filter contrast-[1.03] brightness-[1.01] drop-shadow-[0_25px_60px_rgba(0,0,0,0.85)]"
       />
-      <!-- Seamless Gradient blending model into the dark typography side -->
-      <div class="absolute inset-0 bg-gradient-to-r from-[#170a05] via-[#170a05]/70 to-transparent hidden md:block"></div>
-      <div class="absolute inset-0 bg-gradient-to-t from-[#170a05] via-transparent to-transparent md:hidden"></div>
+      <!-- Soft ambient gradient to integrate seamlessly without darkening the yellow bag -->
+      <div class="absolute inset-0 bg-gradient-to-t from-[#170a05] via-[#170a05]/40 to-transparent md:hidden"></div>
+      <div class="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[#170a05] to-transparent hidden lg:block opacity-40"></div>
     </div>
 
     <!-- Hero Content Overlay (Exact left-aligned editorial layout) -->
     <div class="relative z-10 max-w-7xl mx-auto px-6 md:px-12 w-full">
-      <div class="max-w-xl">
+      <div class="max-w-xl bg-gradient-to-t from-[#170a05]/95 via-[#170a05]/75 to-transparent md:bg-none p-6 sm:p-8 md:p-0 rounded-lg md:rounded-none backdrop-blur-[2px] md:backdrop-blur-none">
         
         <!-- Pre-title (Exact) -->
-        <p class="text-[11px] md:text-xs tracking-ultra text-white/70 font-medium uppercase mb-4 md:mb-6">
+        <p class="text-[11px] md:text-xs tracking-ultra text-dalmare-gold md:text-white/70 font-medium uppercase mb-4 md:mb-6">
           THE DEBUT COLLECTION
         </p>
 
         <!-- Main Headline (Exact luxury serif) -->
-        <h1 class="font-serif text-5xl sm:text-6xl md:text-7xl lg:text-[5.5rem] text-white font-normal leading-[0.95] tracking-tight mb-5">
+        <h1 class="font-serif text-4xl sm:text-6xl md:text-7xl lg:text-[5.5rem] text-white font-normal leading-[0.95] tracking-tight mb-5">
           DALMARE<br />
           SIGNATURE
         </h1>
@@ -154,12 +154,13 @@
           <a href="collection.html" class="btn-luxury-light">
             EXPLORE COLLECTION
           </a>
-          <a href="brand.html" class="text-[10px] tracking-luxury text-white/60 hover:text-white underline underline-offset-4 uppercase transition-colors">
+          <a href="brand.html" class="text-[10px] tracking-luxury text-white/70 hover:text-white underline underline-offset-4 uppercase transition-colors">
             DISCOVER THE CRAFT →
           </a>
         </div>
 
       </div>
+    </div>
     </div>
 
     <!-- Subtle Scroll Down Indicator -->

@@ -56,28 +56,28 @@
     <div class="max-w-7xl mx-auto px-6 md:px-12 py-5 flex items-center justify-between">
       
       <!-- Left Navigation Links -->
-      <nav class="hidden md:flex items-center gap-8 lg:gap-10">
+      <nav class="hidden lg:flex items-center gap-8 lg:gap-10">
         <a href="collection.html" class="text-xs tracking-ultra uppercase text-dalmare-gold font-semibold transition-colors duration-200">SHOP</a>
         <a href="collection.html" class="text-xs tracking-ultra uppercase text-white/90 hover:text-white transition-colors duration-200">COLLECTION</a>
         <a href="brand.html" class="text-xs tracking-ultra uppercase text-white/90 hover:text-white transition-colors duration-200">THE BRAND</a>
       </nav>
 
-      <!-- Mobile Menu Button -->
-      <button onclick="openDrawer('mobile-menu-drawer')" class="md:hidden text-white/90 hover:text-white p-1" aria-label="Open menu">
+      <!-- Mobile/Tablet Menu Button -->
+      <button onclick="openDrawer('mobile-menu-drawer')" class="lg:hidden text-white/90 hover:text-white p-1" aria-label="Open menu">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"></path>
         </svg>
       </button>
 
       <!-- Center Logo -->
-      <div class="text-center absolute left-1/2 -translate-x-1/2">
-        <a href="index.html" class="font-serif text-2xl md:text-3xl lg:text-4xl tracking-[0.25em] text-white font-normal hover:opacity-90 transition-opacity uppercase">
+      <div class="text-center absolute left-1/2 -translate-x-1/2 pointer-events-auto">
+        <a href="index.html" class="font-serif text-xl sm:text-2xl md:text-3xl lg:text-4xl tracking-[0.2em] sm:tracking-[0.25em] text-white font-normal hover:opacity-90 transition-opacity uppercase">
           DALMARE
         </a>
       </div>
 
       <!-- Right Action Icons -->
-      <div class="flex items-center gap-5 md:gap-7 text-white/90">
+      <div class="flex items-center gap-4 sm:gap-6 md:gap-7 text-white/90">
         <button onclick="openDrawer('search-drawer')" class="hover:text-white transition-colors p-1" aria-label="Search">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"></path>
@@ -91,7 +91,7 @@
           <span id="cart-badge-count" class="absolute -top-1 -right-1 bg-dalmare-gold text-[#111111] text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center font-mono">1</span>
         </button>
 
-        <button onclick="openDrawer('mobile-menu-drawer')" class="hover:text-white transition-colors p-1" aria-label="Navigation Menu">
+        <button onclick="openDrawer('mobile-menu-drawer')" class="hidden lg:block hover:text-white transition-colors p-1" aria-label="Navigation Menu">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"></path>
           </svg>
