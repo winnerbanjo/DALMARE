@@ -129,6 +129,7 @@
               src="assets/images/bag-yellow.png" 
               alt="Dalmare Signature Bag" 
               class="max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105"
+              onerror="this.src='assets/images/bag-yellow.png'"
             />
             <span id="pdp-badge" class="absolute top-4 left-4 bg-stone-900 text-white text-[9px] tracking-ultra uppercase px-3 py-1 font-medium">
               THE DEBUT RUN
@@ -184,7 +185,7 @@
             <!-- Price with Currency Indicator -->
             <div class="flex items-baseline gap-4 mb-4">
               <span id="pdp-price" class="text-2xl font-serif text-stone-950 font-medium" data-price-ngn="300000">₦300,000</span>
-              <span class="text-[10px] tracking-ultra text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded font-medium uppercase border border-emerald-200">
+              <span id="pdp-availability" class="text-[10px] tracking-ultra text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded font-medium uppercase border border-emerald-200">
                 IN STOCK • READY FOR DISPATCH
               </span>
             </div>
@@ -195,7 +196,7 @@
           </div>
 
           <!-- Colorway Selector -->
-          <div class="border-t border-stone-200/80 pt-5">
+          <div id="pdp-colorway-selector" class="border-t border-stone-200/80 pt-5">
             <div class="flex justify-between items-center mb-3">
               <span class="text-[11px] tracking-luxury uppercase text-stone-800 font-medium">
                 COLORWAY: <strong id="pdp-variant-name" class="font-semibold text-stone-900">OCHRE SAFFRON</strong>
@@ -656,8 +657,10 @@
       qty: 1,
       variantId: 'yellow'
     };
+    let pdpLiveProduct = null;
 
     function switchPdpVariant(variantId) {
+      pdpLiveProduct = null;
       pdpState.variantId = variantId;
       const variant = PRODUCTS.signature.variants.find(v => v.id === variantId);
       if (!variant) return;
@@ -685,12 +688,29 @@
       document.getElementById('pdp-variant-name').textContent = variant.name.toUpperCase();
       document.getElementById('pdp-stock-notice').textContent = `${variant.stock} PIECES REMAINING`;
       document.getElementById('pdp-lifestyle-caption').textContent = `${variant.name.toUpperCase()} • ${variant.hardware.toUpperCase()}`;
+      document.getElementById('pdp-title').textContent = PRODUCTS.signature.name;
+      document.getElementById('pdp-price').textContent = formatNGN(PRODUCTS.signature.basePriceNGN);
+      document.getElementById('pdp-price').dataset.priceNgn = PRODUCTS.signature.basePriceNGN;
 
       // Reset Thumbnails
       setPdpImage('studio');
     }
 
     function setPdpImage(type) {
+      if (pdpLiveProduct) {
+        const mainImg = document.getElementById('pdp-main-image');
+        if (!mainImg) return;
+        if (type === 'studio') {
+          mainImg.src = getNileProductImage(pdpLiveProduct);
+        } else if (type === 'model') {
+          mainImg.src = document.getElementById('thumb-model').src;
+        } else if (type === 'macro') {
+          mainImg.src = 'assets/images/campaign-black-close.jpg';
+        } else if (type === 'trio') {
+          mainImg.src = 'assets/images/campaign-chandelier.jpg';
+        }
+        return;
+      }
       const variant = PRODUCTS.signature.variants.find(v => v.id === pdpState.variantId);
       const mainImg = document.getElementById('pdp-main-image');
       if (!variant || !mainImg) return;
@@ -734,10 +754,10 @@
     function handlePdpWhatsAppOrder() {
       const variant = PRODUCTS.signature.variants.find(v => v.id === pdpState.variantId);
       const tempCart = [{
-        name: "DALMARE SIGNATURE",
-        variantName: variant.name,
+        name: pdpLiveProduct?.name || PRODUCTS.signature.name,
+        variantName: pdpLiveProduct?.name || variant.name,
         quantity: pdpState.qty,
-        basePriceNGN: 300000
+        basePriceNGN: pdpLiveProduct?.price || PRODUCTS.signature.basePriceNGN
       }];
       const url = window.nileClient.getWhatsAppCheckoutUrl(tempCart);
       window.open(url, '_blank');
@@ -752,7 +772,65 @@
       } else {
         switchPdpVariant('yellow');
       }
+
+      const productId = params.get('id');
+      loadLiveNileProduct(productId);
     });
+
+    async function loadLiveNileProduct(productId) {
+      try {
+        const response = await window.nileClient.getProducts({ limit: 12 });
+        const products = response?.responseObject?.products || [];
+        const product = products.find(item => item.uuid === productId) || (!productId ? products[0] : null);
+        if (!product) return;
+
+        nileProducts = products;
+        activeNileProduct = product;
+        if (!productId) return;
+
+        pdpLiveProduct = product;
+        pdpState.variantId = product.uuid;
+        PRODUCTS.signature.name = product.name;
+        PRODUCTS.signature.basePriceNGN = product.price;
+        const image = getNileProductImage(product);
+        PRODUCTS.signature.variants[0] = {
+          ...PRODUCTS.signature.variants[0],
+          id: product.uuid,
+          name: product.name,
+          nileUuid: product.uuid,
+          stock: product.stock || 0,
+          basePriceNGN: product.price,
+          image
+        };
+        state.selectedVariant = PRODUCTS.signature.variants[0];
+
+        const mainImage = document.getElementById('pdp-main-image');
+        const studioThumb = document.getElementById('thumb-studio');
+        mainImage.src = image;
+        mainImage.alt = product.name;
+        mainImage.classList.remove('max-h-full', 'max-w-full', 'object-contain');
+        mainImage.classList.add('w-full', 'h-full', 'nile-product-image');
+        mainImage.onerror = () => { mainImage.src = getLocalFallback(product.name); };
+        studioThumb.src = image;
+        studioThumb.alt = product.name;
+        studioThumb.classList.remove('max-h-full', 'max-w-full', 'object-contain');
+        studioThumb.classList.add('w-full', 'h-full', 'nile-product-image');
+
+        document.getElementById('pdp-title').textContent = product.name;
+        document.getElementById('pdp-breadcrumb-name').textContent = product.name;
+        document.getElementById('pdp-price').textContent = formatNGN(product.price);
+        document.getElementById('pdp-price').dataset.priceNgn = product.price;
+        document.getElementById('pdp-variant-name').textContent = product.name;
+        document.getElementById('pdp-stock-notice').textContent =
+          product.stock > 0 ? `${product.stock} PIECES AVAILABLE` : 'SOLD OUT';
+        const availability = document.getElementById('pdp-availability');
+        availability.textContent = product.stock > 0 ? 'IN STOCK • READY FOR DISPATCH' : 'CURRENTLY SOLD OUT';
+        document.getElementById('pdp-colorway-selector').classList.add('hidden');
+        document.getElementById('pdp-lifestyle-caption').textContent = 'OFFICIAL NILE PRODUCT IMAGE';
+      } catch (error) {
+        console.warn('Could not load Nile product details:', error);
+      }
+    }
   </script>
 </body>
 </html>

@@ -42,7 +42,6 @@ class NileStorefrontClient {
   getHeaders() {
     const headers = {
       "Accept": "application/json",
-      "Content-Type": "application/json",
       "x-api-key": this.config.apiKey
     };
     if (this.cartId) {
@@ -54,6 +53,9 @@ class NileStorefrontClient {
   async request(path, options = {}) {
     const url = `${this.config.baseUrl}${path}`;
     const headers = { ...this.getHeaders(), ...(options.headers || {}) };
+    if (options.body !== undefined) {
+      headers["Content-Type"] = headers["Content-Type"] || "application/json";
+    }
 
     try {
       const response = await fetch(url, {
@@ -146,6 +148,14 @@ class NileStorefrontClient {
 
   // 4. Order Checkout & Payment
   async createCheckout(orderData) {
+    const cartRes = await this.getCart();
+    if (!cartRes?.success || !this.cartId) {
+      return {
+        success: false,
+        error: cartRes?.error || cartRes?.message || "Could not create a Nile cart."
+      };
+    }
+
     const payload = {
       customerFullName: orderData.name,
       customerEmail: orderData.email,
@@ -153,7 +163,7 @@ class NileStorefrontClient {
       customerCity: orderData.city || "Lagos",
       customerState: orderData.state || "Lagos",
       customerCountry: orderData.country || "NG",
-      cartId: this.cartId || "dalmare-session-" + Date.now(),
+      cartId: this.cartId,
       currency: "NGN",
       salesChannel: "Headless",
       deliveryAddress: orderData.address || "Victoria Island, Lagos",

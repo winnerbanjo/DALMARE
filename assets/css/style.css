@@ -216,6 +216,11 @@ body {
   filter: drop-shadow(0 15px 25px rgba(0, 0, 0, 0.12));
 }
 
+.nile-product-image {
+  object-fit: cover;
+  object-position: center 62%;
+}
+
 /* Drawers & Modals Overlay */
 .drawer-backdrop {
   opacity: 0;

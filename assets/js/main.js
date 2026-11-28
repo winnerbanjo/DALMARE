@@ -242,9 +242,7 @@ window.addToCart = function (variantId = null) {
     if (existing) {
       existing.quantity += 1;
     } else {
-      const imgUrl = (() => {
-        try { const a = JSON.parse(p.imageUrl); return Array.isArray(a) && a[0] ? a[0] : getLocalFallback(p.name); } catch { return p.imageUrl || getLocalFallback(p.name); }
-      })();
+      const imgUrl = getNileProductImage(p);
       state.cart.push({
         productId: pid,
         variantId: pid,
@@ -432,12 +430,12 @@ window.closeCheckoutModal = function () {
 window.handleCheckoutSubmit = async function (e) {
   e.preventDefault();
   const form = e.target;
-  const name = form.customer_name.value;
-  const email = form.customer_email.value;
-  const phone = form.customer_phone.value;
-  const address = form.customer_address.value;
-  const stateVal = form.customer_state.value;
-  const paymentMethod = form.payment_method.value;
+  const name = form.elements.namedItem("customer_name").value.trim();
+  const email = form.elements.namedItem("customer_email").value.trim();
+  const phone = form.elements.namedItem("customer_phone").value.trim();
+  const address = form.elements.namedItem("customer_address").value.trim();
+  const stateVal = form.elements.namedItem("customer_state").value;
+  const paymentMethod = form.elements.namedItem("payment_method").value;
 
   const customer = { name, email, phone, address, state: stateVal };
 
@@ -449,35 +447,104 @@ window.handleCheckoutSubmit = async function (e) {
     return;
   }
 
-  if (paymentMethod === "bank_transfer") {
-    // Build a WhatsApp message confirming the bank transfer
-    const totalNGN = state.cart.reduce((sum, item) => sum + (item.basePriceNGN || 300000) * item.quantity, 0);
-    let message = `*DALMARE — BANK TRANSFER ORDER*\n`;
-    message += `_Customer has selected Bank Transfer payment_\n\n`;
-    message += `*CLIENT DETAILS:*\n`;
-    message += `• Name: ${name}\n`;
-    message += `• Email: ${email}\n`;
-    message += `• Phone: ${phone}\n`;
-    message += `• Address: ${address}, ${stateVal}\n\n`;
-    message += `*ORDER ITEMS:*\n`;
-    state.cart.forEach((item, i) => {
-      message += `${i + 1}. *${item.name}* (${item.variantName || "Signature"})\n`;
-      message += `   Qty: ${item.quantity} × ₦${(item.basePriceNGN || 300000).toLocaleString("en-NG")}\n`;
-    });
-    message += `\n*TOTAL: ₦${totalNGN.toLocaleString("en-NG")}*\n\n`;
-    message += `*PAYMENT: Bank Transfer to Moniepoint MFB*\n`;
-    message += `Account: Dalmare Elegance Designs Businesses\n`;
-    message += `Account No: 3009551631\n\n`;
-    message += `Please confirm receipt of payment and arrange dispatch.`;
+  if (paymentMethod === "bank_transfer" || paymentMethod === "nile_gateway") {
+    const submitButton = document.getElementById("btn-submit-order");
+    const originalButtonText = submitButton?.textContent;
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = "PREPARING SECURE PAYMENT…";
+    }
 
-    const encoded = encodeURIComponent(message);
-    const waUrl = `https://wa.me/2348146891037?text=${encoded}`;
-    showToast("Order confirmed! Sending transfer details to our concierge…");
-    setTimeout(() => {
-      window.open(waUrl, "_blank");
-      closeCheckoutModal();
-    }, 1200);
-    return;
+    try {
+      let products = [
+        ...nileProducts,
+        ...(activeNileProduct && !nileProducts.some((p) => p.uuid === activeNileProduct.uuid)
+          ? [activeNileProduct]
+          : [])
+      ];
+      if (!products.length) {
+        const catalog = await window.nileClient.getProducts({ limit: 12 });
+        if (!catalog?.success) {
+          throw new Error(
+            catalog?.error?.message ||
+            catalog?.error ||
+            catalog?.message ||
+            "Nile could not load the live catalog. Please refresh and try again."
+          );
+        }
+        products = catalog.responseObject?.products || [];
+        nileProducts = products;
+        activeNileProduct = products[0] || null;
+      }
+      const items = state.cart.map((item) => {
+        const product = products.find((p) =>
+          p.uuid === item.nileUuid ||
+          p.uuid === item.productId ||
+          p.name === item.name ||
+          p.name.replace(/\s+[—-]\s+.*$/, "") === item.name
+        ) || (products.length === 1 && item.name.toUpperCase().includes("DALMARE SIGNATURE")
+          ? products[0]
+          : null);
+
+        if (!product?.uuid) {
+          throw new Error(`Could not match "${item.name}" to a live Nile product. Refresh the storefront and try again.`);
+        }
+
+        return {
+          productId: product.uuid,
+          productName: product.name,
+          productPrice: Number(item.basePriceNGN || product.discountedPrice || product.price),
+          quantity: Number(item.quantity)
+        };
+      });
+
+      if (!items.length || items.some((item) => !Number.isInteger(item.quantity) || item.quantity < 1)) {
+        throw new Error("Your bag is empty or has an invalid quantity.");
+      }
+
+      const checkout = await window.nileClient.createCheckout({
+        name,
+        email,
+        phone,
+        address,
+        state: stateVal,
+        city: stateVal === "Lagos" ? "Lagos" : stateVal,
+        country: "NG",
+        items
+      });
+      if (!checkout?.success || !checkout.responseObject?.id) {
+        throw new Error(
+          checkout?.error?.message ||
+          checkout?.error ||
+          checkout?.message ||
+          "Nile could not create the order. Please try again."
+        );
+      }
+
+      const payment = await window.nileClient.startPayment(checkout.responseObject.id);
+      if (!payment?.success) {
+        throw new Error(
+          payment?.error?.message ||
+          payment?.error ||
+          payment?.message ||
+          "Nile could not start the payment. Please try again."
+        );
+      }
+
+      const authorizationUrl = payment.responseObject?.authorizationUrl;
+      if (!authorizationUrl || new URL(authorizationUrl).protocol !== "https:") {
+        throw new Error("Nile did not return a secure payment link. Please contact the store.");
+      }
+
+      if (submitButton) submitButton.textContent = "REDIRECTING TO PAYMENT…";
+      window.location.assign(authorizationUrl);
+    } catch (error) {
+      showToast(error?.message || "Could not start payment. Please try again.");
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = originalButtonText || "CONFIRM & PAY";
+      }
+    }
   }
 };
 
@@ -523,6 +590,20 @@ function getLocalFallback(name = "") {
   return LOCAL_FALLBACK_IMAGES.default;
 }
 
+function getNileProductImage(product) {
+  const imageValue = product?.imageUrl || product?.imageUrls;
+  if (Array.isArray(imageValue)) return imageValue[0] || getLocalFallback(product?.name);
+  if (typeof imageValue === "string") {
+    try {
+      const parsed = JSON.parse(imageValue);
+      if (Array.isArray(parsed)) return parsed[0] || getLocalFallback(product?.name);
+      if (typeof parsed === "string") return parsed;
+    } catch {}
+    return imageValue || getLocalFallback(product?.name);
+  }
+  return getLocalFallback(product?.name);
+}
+
 // Active Nile product state
 let nileProducts = [];
 let activeNileProduct = null;
@@ -548,17 +629,14 @@ async function loadNileProducts() {
 
     nileProducts = products;
     activeNileProduct = products[0];
+    const isSingleProduct = products.length === 1;
+    grid.classList.toggle("md:grid-cols-3", !isSingleProduct);
+    grid.classList.toggle("max-w-4xl", !isSingleProduct);
+    grid.classList.toggle("max-w-md", isSingleProduct);
 
     // Render product cards
     grid.innerHTML = products.map((p, i) => {
-      const imgUrl = (() => {
-        try {
-          const parsed = JSON.parse(p.imageUrl);
-          return Array.isArray(parsed) && parsed[0] ? parsed[0] : getLocalFallback(p.name);
-        } catch {
-          return p.imageUrl || getLocalFallback(p.name);
-        }
-      })();
+      const imgUrl = getNileProductImage(p);
 
       const stock = p.stock || 0;
       const isFirst = i === 0;
@@ -574,7 +652,7 @@ async function loadNileProducts() {
             <img
               src="${imgUrl}"
               alt="${p.name}"
-              class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
+              class="w-full h-full nile-product-image group-hover:scale-105 transition-transform duration-300"
               onerror="this.src='${getLocalFallback(p.name)}'"
             />
             ${p.isSoldOut ? `<span class="absolute top-2 left-2 bg-stone-900 text-white text-[9px] tracking-widest uppercase px-2 py-0.5 rounded">Sold Out</span>` : ""}
@@ -608,15 +686,9 @@ function renderActiveNileProduct(idx) {
   activeNileProduct = p;
 
   const stock = p.stock || 0;
-  const nameEl = document.getElementById("active-variant-name");
-  const stockEl = document.getElementById("active-variant-stock");
-  const titleEl = document.getElementById("active-product-name");
   const priceEl = document.getElementById("active-product-price");
   const linkEl  = document.getElementById("active-product-link");
 
-  if (nameEl) nameEl.textContent = p.name;
-  if (stockEl) stockEl.textContent = stock > 0 ? `${stock} PIECES AVAILABLE` : "SOLD OUT";
-  if (titleEl) titleEl.textContent = p.name;
   if (priceEl) {
     priceEl.textContent = formatNGN(p.price);
     priceEl.setAttribute("data-price-ngn", p.price);
@@ -628,9 +700,7 @@ function renderActiveNileProduct(idx) {
     id: p.uuid,
     name: p.name,
     colorHex: "#C6811A",
-    image: (() => {
-      try { const a = JSON.parse(p.imageUrl); return Array.isArray(a) && a[0] ? a[0] : getLocalFallback(p.name); } catch { return p.imageUrl || getLocalFallback(p.name); }
-    })(),
+    image: getNileProductImage(p),
     stock: p.stock || 0,
     nileUuid: p.uuid,
     basePriceNGN: p.price
@@ -707,13 +777,4 @@ document.addEventListener("DOMContentLoaded", () => {
   // Sync with Nile Backend
   syncNileBackend();
 
-  // Toggle bank transfer details based on payment method selection
-  document.querySelectorAll("input[name='payment_method']").forEach((radio) => {
-    radio.addEventListener("change", (e) => {
-      const bankDetails = document.getElementById("bank-transfer-details");
-      if (bankDetails) {
-        bankDetails.style.display = e.target.value === "bank_transfer" ? "block" : "none";
-      }
-    });
-  });
 });
