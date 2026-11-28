@@ -112,21 +112,22 @@
        Background: Deep warm studio wood/leather with high fashion model
        Left: THE DEBUT COLLECTION / DALMARE SIGNATURE / A MODERN ICON / EXPLORE COLLECTION
        ======================================================================== -->
-  <section class="relative min-h-screen bg-dalmare-dark flex items-center pt-24 sm:pt-28 md:pt-32 pb-20 overflow-hidden">
+  <section class="relative min-h-screen bg-dalmare-dark flex items-center pt-0 pb-0 overflow-hidden">
     
     <!-- Hero Background Layer & Lighting Vignette -->
     <div class="absolute inset-0 bg-gradient-to-r from-[#170a05] via-[#221008] to-[#120703] z-0"></div>
 
-    <!-- Editorial Model Image (Positioned with authentic cutout & responsive focal framing) -->
-    <div class="absolute inset-0 w-full md:w-3/5 lg:w-1/2 h-full z-0 overflow-hidden pointer-events-none flex items-center justify-center md:items-end md:justify-end">
+    <!-- Editorial Model Image – fills full hero on mobile, right panel on desktop -->
+    <div class="absolute inset-0 w-full md:right-0 md:left-auto md:w-3/5 lg:w-1/2 h-full z-0 overflow-hidden pointer-events-none">
       <img 
         src="assets/images/hero-model.png" 
         alt="Dalmare Debut Collection - Model with Signature Yellow Crossbody Bag" 
-        class="w-full h-full object-contain object-center filter contrast-[1.03] brightness-[1.01] drop-shadow-[0_25px_60px_rgba(0,0,0,0.85)]"
+        class="w-full h-full object-cover object-center filter contrast-[1.03] brightness-[1.01]"
       />
-      <!-- Soft ambient gradient to integrate seamlessly without darkening the yellow bag -->
-      <div class="absolute inset-0 bg-gradient-to-t from-[#170a05] via-[#170a05]/40 to-transparent md:hidden"></div>
-      <div class="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[#170a05] to-transparent hidden lg:block opacity-40"></div>
+      <!-- Soft bottom fade so text stays legible on mobile -->
+      <div class="absolute inset-0 bg-gradient-to-t from-[#170a05]/90 via-[#170a05]/30 to-transparent md:hidden"></div>
+      <!-- Left blend on desktop -->
+      <div class="absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-[#170a05] to-transparent hidden lg:block opacity-50"></div>
     </div>
 
     <!-- Hero Content Overlay (Exact left-aligned editorial layout) -->
