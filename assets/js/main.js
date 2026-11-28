@@ -390,6 +390,8 @@ window.closeQuickView = function () {
 // 7. NILE CHECKOUT MODAL & ACTIONS
 window.openCheckoutModal = function () {
   closeDrawers();
+  window.pendingNileOrder = null;
+  window.pendingNilePaymentConfirmed = false;
   const modal = document.getElementById("checkout-modal");
   const checkoutSummary = document.getElementById("checkout-order-summary");
   const checkoutTotal = document.getElementById("checkout-total-price");
@@ -437,17 +439,12 @@ window.handleCheckoutSubmit = async function (e) {
   const stateVal = form.elements.namedItem("customer_state").value;
   const paymentMethod = form.elements.namedItem("payment_method").value;
 
-  const customer = { name, email, phone, address, state: stateVal };
-
-  if (paymentMethod === "whatsapp") {
-    const waUrl = window.nileClient.getWhatsAppCheckoutUrl(state.cart, customer);
-    window.open(waUrl, "_blank");
-    showToast("Opening WhatsApp with your order summary...");
-    closeCheckoutModal();
+  if (paymentMethod !== "bank_transfer") {
+    showToast("Please select Nile bank transfer to continue.");
     return;
   }
 
-  if (paymentMethod === "bank_transfer" || paymentMethod === "nile_gateway") {
+  if (paymentMethod === "bank_transfer") {
     const submitButton = document.getElementById("btn-submit-order");
     const originalButtonText = submitButton?.textContent;
     if (submitButton) {
@@ -456,6 +453,11 @@ window.handleCheckoutSubmit = async function (e) {
     }
 
     try {
+      const store = await window.nileClient.getStore();
+      if (!store?.success || store.responseObject?.paymentMethods?.bankTransfer !== true) {
+        throw new Error("Nile Bank Transfer is not active for this store. Please contact the store before submitting your order.");
+      }
+
       let products = [
         ...nileProducts,
         ...(activeNileProduct && !nileProducts.some((p) => p.uuid === activeNileProduct.uuid)
@@ -502,26 +504,61 @@ window.handleCheckoutSubmit = async function (e) {
         throw new Error("Your bag is empty or has an invalid quantity.");
       }
 
-      const checkout = await window.nileClient.createCheckout({
-        name,
-        email,
-        phone,
-        address,
-        state: stateVal,
-        city: stateVal === "Lagos" ? "Lagos" : stateVal,
-        country: "NG",
-        items
-      });
-      if (!checkout?.success || !checkout.responseObject?.id) {
-        throw new Error(
-          checkout?.error?.message ||
-          checkout?.error ||
-          checkout?.message ||
-          "Nile could not create the order. Please try again."
-        );
+      if (!window.pendingNileOrder) {
+        const checkout = await window.nileClient.createCheckout({
+          name,
+          email,
+          phone,
+          address,
+          state: stateVal,
+          city: stateVal === "Lagos" ? "Lagos" : stateVal,
+          country: "NG",
+          items
+        });
+        if (!checkout?.success || !checkout.responseObject?.id) {
+          throw new Error(
+            checkout?.error?.message ||
+            checkout?.error ||
+            checkout?.message ||
+            "Nile could not create the order. Please try again."
+          );
+        }
+        window.pendingNileOrder = checkout.responseObject;
+      }
+      const nileOrder = window.pendingNileOrder;
+
+      const shippingFee = Number(nileOrder.shippingFee || 0);
+      const serverTotal = Number(nileOrder.grandTotal ?? nileOrder.amountDue);
+      const checkoutSummary = document.getElementById("checkout-order-summary");
+      const checkoutTotal = document.getElementById("checkout-total-price");
+      if (checkoutSummary) {
+        checkoutSummary.querySelector("[data-nile-shipping]")?.remove();
+        checkoutSummary.insertAdjacentHTML("beforeend", `
+          <div data-nile-shipping class="flex justify-between items-center text-xs py-2 mt-1 border-t border-stone-200">
+            <span class="text-stone-700">Nile delivery fee</span>
+            <span class="font-medium text-stone-900 font-mono">${formatPrice(shippingFee)}</span>
+          </div>
+        `);
+      }
+      if (checkoutTotal && Number.isFinite(serverTotal)) {
+        checkoutTotal.textContent = formatPrice(serverTotal);
       }
 
-      const payment = await window.nileClient.startPayment(checkout.responseObject.id);
+      const deliveryNote = document.getElementById("checkout-shipping-note");
+      if (deliveryNote) {
+        deliveryNote.textContent = `Nile delivery fee: ${formatPrice(shippingFee)}. Review the final total, then continue to Bank Transfer.`;
+      }
+
+      if (!window.pendingNilePaymentConfirmed) {
+        window.pendingNilePaymentConfirmed = true;
+        if (submitButton) {
+          submitButton.disabled = false;
+          submitButton.textContent = "CONTINUE TO NILE BANK TRANSFER";
+        }
+        return;
+      }
+
+      const payment = await window.nileClient.startPayment(nileOrder.id);
       if (!payment?.success) {
         throw new Error(
           payment?.error?.message ||
@@ -534,6 +571,17 @@ window.handleCheckoutSubmit = async function (e) {
       const authorizationUrl = payment.responseObject?.authorizationUrl;
       if (!authorizationUrl || new URL(authorizationUrl).protocol !== "https:") {
         throw new Error("Nile did not return a secure payment link. Please contact the store.");
+      }
+
+      const paymentProvider = String(
+        payment.responseObject?.provider || payment.responseObject?.initializedPayment?.method || ""
+      ).toLowerCase();
+      const paymentHost = new URL(authorizationUrl).hostname.toLowerCase();
+      const nileHostedPayment = paymentHost === "nile.ng" || paymentHost.endsWith(".nile.ng");
+      if (paymentProvider.includes("paystack") || !nileHostedPayment) {
+        throw new Error(
+          "Nile did not return its Bank Transfer receipt page for this order. We stopped before opening another gateway. Please contact the store or try again later."
+        );
       }
 
       if (submitButton) submitButton.textContent = "REDIRECTING TO PAYMENT…";

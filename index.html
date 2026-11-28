@@ -594,7 +594,7 @@
       </div>
 
       <p class="text-[10px] text-stone-500 font-light mb-4">
-        Orders processed securely via Nile API with instant Paystack, Cards, Bank Transfer, or WhatsApp Concierge.
+        Bank transfer and order updates are handled through Nile checkout.
       </p>
 
       <button onclick="openCheckoutModal()" class="btn-luxury-solid w-full py-4 text-xs tracking-ultra uppercase font-medium mb-3 flex items-center justify-center gap-2">
@@ -623,7 +623,7 @@
       <div class="mb-6">
         <span class="text-[10px] tracking-ultra text-dalmare-gold font-semibold uppercase block mb-1">SECURE CHECKOUT</span>
         <h3 class="font-serif text-2xl text-stone-950">Complete Your Order</h3>
-        <p class="text-xs text-stone-500 font-light mt-1">Complimentary insured delivery across Nigeria & Worldwide</p>
+        <p id="checkout-shipping-note" class="text-xs text-stone-500 font-light mt-1">Nile calculates delivery from your address and adds it to your order total.</p>
       </div>
 
       <!-- Order Summary Box -->
@@ -686,19 +686,12 @@
         <!-- Payment Method Choice -->
         <div class="pt-2">
           <label class="block text-[10px] tracking-luxury uppercase text-stone-700 font-medium mb-2">Payment Method</label>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 gap-3">
             <label class="border border-stone-300 p-3 rounded flex items-center gap-3 cursor-pointer hover:border-stone-900">
-              <input type="radio" name="payment_method" value="nile_gateway" checked class="text-stone-900 focus:ring-0" />
+              <input type="radio" name="payment_method" value="bank_transfer" checked class="text-stone-900 focus:ring-0" />
               <div>
-                <span class="text-xs font-semibold block text-stone-900">Pay Online via Nile</span>
-                <span class="text-[10px] text-stone-500 block">Cards, Bank Transfer, Paystack</span>
-              </div>
-            </label>
-            <label class="border border-stone-300 p-3 rounded flex items-center gap-3 cursor-pointer hover:border-stone-900">
-              <input type="radio" name="payment_method" value="whatsapp" class="text-stone-900 focus:ring-0" />
-              <div>
-                <span class="text-xs font-semibold block text-stone-900">WhatsApp Concierge</span>
-                <span class="text-[10px] text-stone-500 block">Direct with +2348146891037</span>
+                <span class="text-xs font-semibold block text-stone-900">Bank Transfer via Nile</span>
+                <span class="text-[10px] text-stone-500 block">Transfer and upload your receipt through Nile</span>
               </div>
             </label>
           </div>
