@@ -392,6 +392,7 @@ window.openCheckoutModal = function () {
   closeDrawers();
   window.pendingNileOrder = null;
   window.pendingNilePaymentConfirmed = false;
+  window.pendingNilePaymentAttempted = false;
   const modal = document.getElementById("checkout-modal");
   const checkoutSummary = document.getElementById("checkout-order-summary");
   const checkoutTotal = document.getElementById("checkout-total-price");
@@ -457,6 +458,12 @@ window.handleCheckoutSubmit = async function (e) {
       if (!store?.success || store.responseObject?.paymentMethods?.bankTransfer !== true) {
         throw new Error("Nile Bank Transfer is not active for this store. Please contact the store before submitting your order.");
       }
+      const shippingSettings = store.responseObject.settings?.shipping || {};
+      const normalizeShippingValue = (value) => String(value || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+      const countryMatches = (zone) => {
+        const zoneCountry = normalizeShippingValue(zone.country);
+        return !zoneCountry || ["nigeria", "ng"].includes(zoneCountry);
+      };
 
       let products = [
         ...nileProducts,
@@ -504,6 +511,20 @@ window.handleCheckoutSubmit = async function (e) {
         throw new Error("Your bag is empty or has an invalid quantity.");
       }
 
+      const subtotalAmount = items.reduce((sum, item) => sum + item.productPrice * item.quantity, 0);
+      const zones = Array.isArray(shippingSettings.zones) ? shippingSettings.zones : [];
+      const selectedZone = zones.find((zone) =>
+        countryMatches(zone) && normalizeShippingValue(zone.state) === normalizeShippingValue(stateVal)
+      ) || zones.find((zone) =>
+        countryMatches(zone) && !zone.state && /everywhere|nationwide|allnigeria/.test(normalizeShippingValue(zone.name))
+      );
+      if (shippingSettings.feeActive && !selectedZone) {
+        throw new Error(`Nile has no delivery fee configured for ${stateVal}. Please contact the store before placing this order.`);
+      }
+      const freeShippingThreshold = Number(shippingSettings.freeShippingThreshold || 0);
+      let shippingFee = shippingSettings.feeActive ? Number(selectedZone?.fee || 0) : 0;
+      if (freeShippingThreshold > 0 && subtotalAmount >= freeShippingThreshold) shippingFee = 0;
+
       if (!window.pendingNileOrder) {
         const checkout = await window.nileClient.createCheckout({
           name,
@@ -513,6 +534,10 @@ window.handleCheckoutSubmit = async function (e) {
           state: stateVal,
           city: stateVal === "Lagos" ? "Lagos" : stateVal,
           country: "NG",
+          shippingFee,
+          shippingZoneName: selectedZone?.name || "",
+          subtotalAmount,
+          grandTotal: subtotalAmount + shippingFee,
           items
         });
         if (!checkout?.success || !checkout.responseObject?.id) {
@@ -527,7 +552,10 @@ window.handleCheckoutSubmit = async function (e) {
       }
       const nileOrder = window.pendingNileOrder;
 
-      const shippingFee = Number(nileOrder.shippingFee || 0);
+      const confirmedShippingFee = Number(nileOrder.shippingFee);
+      if (!Number.isFinite(confirmedShippingFee) || confirmedShippingFee !== shippingFee) {
+        throw new Error("Nile did not apply the configured delivery fee to this order. Payment was not started; reopen checkout after confirming the Nile shipping zone.");
+      }
       const serverTotal = Number(nileOrder.grandTotal ?? nileOrder.amountDue);
       const checkoutSummary = document.getElementById("checkout-order-summary");
       const checkoutTotal = document.getElementById("checkout-total-price");
@@ -558,6 +586,10 @@ window.handleCheckoutSubmit = async function (e) {
         return;
       }
 
+      if (window.pendingNilePaymentAttempted) {
+        throw new Error("Nile already received a payment request for this order. Check Nile Orders before trying again.");
+      }
+      window.pendingNilePaymentAttempted = true;
       const payment = await window.nileClient.startPayment(nileOrder.id);
       if (!payment?.success) {
         throw new Error(
@@ -587,10 +619,16 @@ window.handleCheckoutSubmit = async function (e) {
       if (submitButton) submitButton.textContent = "REDIRECTING TO PAYMENT…";
       window.location.assign(authorizationUrl);
     } catch (error) {
-      showToast(error?.message || "Could not start payment. Please try again.");
+      const message = String(error?.message || "");
+      const friendlyMessage = /Payment_orderId_key|Unique constraint failed/i.test(message)
+        ? "Nile already has a payment attempt for this order. Check Nile Orders before trying again."
+        : message || "Could not start payment. Please try again.";
+      showToast(friendlyMessage);
       if (submitButton) {
-        submitButton.disabled = false;
-        submitButton.textContent = originalButtonText || "CONFIRM & PAY";
+        submitButton.disabled = Boolean(window.pendingNilePaymentAttempted);
+        submitButton.textContent = window.pendingNilePaymentAttempted
+          ? "CHECK NILE ORDER STATUS"
+          : originalButtonText || "CONFIRM & PAY";
       }
     }
   }

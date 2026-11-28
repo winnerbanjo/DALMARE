@@ -166,7 +166,11 @@ class NileStorefrontClient {
       cartId: this.cartId,
       currency: "NGN",
       salesChannel: "Headless",
-      deliveryAddress: orderData.address || "Victoria Island, Lagos",
+      shippingFee: Number(orderData.shippingFee || 0),
+      shippingAddress: orderData.address || "Victoria Island, Lagos",
+      shippingZoneName: orderData.shippingZoneName || "",
+      subtotalAmount: Number(orderData.subtotalAmount || 0),
+      grandTotal: Number(orderData.grandTotal || 0),
       items: orderData.items || []
     };
 
