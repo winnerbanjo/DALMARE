@@ -234,6 +234,36 @@ function renderCart() {
 
 // 4. CART ACTIONS
 window.addToCart = function (variantId = null) {
+  // Prefer the active Nile product if loaded
+  const p = activeNileProduct;
+  if (p) {
+    const pid = p.uuid;
+    const existing = state.cart.find((item) => item.productId === pid);
+    if (existing) {
+      existing.quantity += 1;
+    } else {
+      const imgUrl = (() => {
+        try { const a = JSON.parse(p.imageUrl); return Array.isArray(a) && a[0] ? a[0] : getLocalFallback(p.name); } catch { return p.imageUrl || getLocalFallback(p.name); }
+      })();
+      state.cart.push({
+        productId: pid,
+        variantId: pid,
+        quantity: 1,
+        name: p.name,
+        variantName: p.name,
+        colorHex: "#C6811A",
+        image: imgUrl,
+        basePriceNGN: p.price
+      });
+    }
+    saveCart();
+    renderCart();
+    showToast(`Added ${p.name} to your Bag.`);
+    openDrawer("cart-drawer");
+    return;
+  }
+
+  // Fallback: local static product
   const variant = variantId
     ? PRODUCTS.signature.variants.find((v) => v.id === variantId)
     : state.selectedVariant;
@@ -451,15 +481,13 @@ window.handleCheckoutSubmit = async function (e) {
   }
 };
 
-// 8. NILE STORE SYNCHRONIZATION
+// 8. NILE STORE SYNCHRONIZATION + PRODUCT RENDERING
 async function syncNileBackend() {
   try {
     const storeRes = await window.nileClient.getStore();
     if (storeRes && storeRes.success && storeRes.responseObject) {
       state.nileStore = storeRes.responseObject;
       const store = storeRes.responseObject;
-
-      // Update merchant phone and email in footer and info pills
       document.querySelectorAll(".nile-store-name").forEach((el) => (el.textContent = store.name || "DALMARE"));
       document.querySelectorAll(".nile-store-phone").forEach((el) => (el.textContent = store.contact?.phone || "+2348146891037"));
       document.querySelectorAll(".nile-store-email").forEach((el) => {
@@ -470,6 +498,156 @@ async function syncNileBackend() {
   } catch (err) {
     console.warn("Could not sync with Nile API:", err);
   }
+
+  // Load & render live Nile products in the signature section
+  await loadNileProducts();
+}
+
+// Local fallback images keyed by rough name matching
+const LOCAL_FALLBACK_IMAGES = {
+  sol:    "assets/images/bag-yellow.png",
+  yellow: "assets/images/bag-yellow.png",
+  ochre:  "assets/images/bag-yellow.png",
+  noir:   "assets/images/bag-black.png",
+  black:  "assets/images/bag-black.png",
+  cognac: "assets/images/bag-cognac.png",
+  brown:  "assets/images/bag-cognac.png",
+  default:"assets/images/bag-yellow.png"
+};
+
+function getLocalFallback(name = "") {
+  const lower = name.toLowerCase();
+  for (const [key, path] of Object.entries(LOCAL_FALLBACK_IMAGES)) {
+    if (key !== "default" && lower.includes(key)) return path;
+  }
+  return LOCAL_FALLBACK_IMAGES.default;
+}
+
+// Active Nile product state
+let nileProducts = [];
+let activeNileProduct = null;
+
+function formatNGN(amount) {
+  return "₦" + Number(amount).toLocaleString("en-NG");
+}
+
+async function loadNileProducts() {
+  const grid = document.getElementById("nile-products-grid");
+  const loading = document.getElementById("products-loading");
+  if (!grid) return;
+
+  try {
+    const res = await window.nileClient.getProducts({ limit: 12 });
+    const products = res?.responseObject?.products || [];
+
+    if (!products.length) {
+      // No live products yet — keep existing static markup if present, just hide loading
+      if (loading) loading.style.display = "none";
+      return;
+    }
+
+    nileProducts = products;
+    activeNileProduct = products[0];
+
+    // Render product cards
+    grid.innerHTML = products.map((p, i) => {
+      const imgUrl = (() => {
+        try {
+          const parsed = JSON.parse(p.imageUrl);
+          return Array.isArray(parsed) && parsed[0] ? parsed[0] : getLocalFallback(p.name);
+        } catch {
+          return p.imageUrl || getLocalFallback(p.name);
+        }
+      })();
+
+      const stock = p.stock || 0;
+      const isFirst = i === 0;
+      return `
+        <div
+          class="nile-product-card ${isFirst ? "active-bag" : ""} group flex flex-col items-center p-4 cursor-pointer transition-all duration-300"
+          data-product-uuid="${p.uuid}"
+          data-product-idx="${i}"
+          onclick="selectNileProduct(${i})"
+          role="button" tabindex="0"
+        >
+          <div class="relative w-full aspect-[4/3] flex items-center justify-center overflow-hidden">
+            <img
+              src="${imgUrl}"
+              alt="${p.name}"
+              class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
+              onerror="this.src='${getLocalFallback(p.name)}'"
+            />
+            ${p.isSoldOut ? `<span class="absolute top-2 left-2 bg-stone-900 text-white text-[9px] tracking-widest uppercase px-2 py-0.5 rounded">Sold Out</span>` : ""}
+          </div>
+          <p class="text-[10px] tracking-ultra text-stone-500 uppercase mt-3 font-medium text-center">${p.name}</p>
+          <p class="text-[10px] text-stone-400 mt-0.5">${formatNGN(p.price)}</p>
+        </div>`;
+    }).join("");
+
+    // Show first product info
+    renderActiveNileProduct(0);
+
+  } catch (err) {
+    console.warn("Could not load Nile products:", err);
+    if (loading) loading.style.display = "none";
+  }
+}
+
+window.selectNileProduct = function(idx) {
+  // Deactivate all cards
+  document.querySelectorAll(".nile-product-card").forEach((c) => c.classList.remove("active-bag"));
+  // Activate selected
+  const cards = document.querySelectorAll(".nile-product-card");
+  if (cards[idx]) cards[idx].classList.add("active-bag");
+  renderActiveNileProduct(idx);
+};
+
+function renderActiveNileProduct(idx) {
+  const p = nileProducts[idx];
+  if (!p) return;
+  activeNileProduct = p;
+
+  const stock = p.stock || 0;
+  const nameEl = document.getElementById("active-variant-name");
+  const stockEl = document.getElementById("active-variant-stock");
+  const titleEl = document.getElementById("active-product-name");
+  const priceEl = document.getElementById("active-product-price");
+  const linkEl  = document.getElementById("active-product-link");
+
+  if (nameEl) nameEl.textContent = p.name;
+  if (stockEl) stockEl.textContent = stock > 0 ? `${stock} PIECES AVAILABLE` : "SOLD OUT";
+  if (titleEl) titleEl.textContent = p.name;
+  if (priceEl) {
+    priceEl.textContent = formatNGN(p.price);
+    priceEl.setAttribute("data-price-ngn", p.price);
+  }
+  if (linkEl) linkEl.href = `product.html?id=${p.uuid}`;
+
+  // Update the cart active product reference
+  state.selectedVariant = {
+    id: p.uuid,
+    name: p.name,
+    colorHex: "#C6811A",
+    image: (() => {
+      try { const a = JSON.parse(p.imageUrl); return Array.isArray(a) && a[0] ? a[0] : getLocalFallback(p.name); } catch { return p.imageUrl || getLocalFallback(p.name); }
+    })(),
+    stock: p.stock || 0,
+    nileUuid: p.uuid,
+    basePriceNGN: p.price
+  };
+
+  // Sync the global PRODUCTS.signature for addToCart compatibility
+  PRODUCTS.signature.variants[0] = {
+    ...PRODUCTS.signature.variants[0],
+    id: p.uuid,
+    name: p.name,
+    nileUuid: p.uuid,
+    stock: p.stock,
+    basePriceNGN: p.price,
+    image: state.selectedVariant.image
+  };
+  PRODUCTS.signature.name = p.name;
+  PRODUCTS.signature.basePriceNGN = p.price;
 }
 
 // 9. INITIALIZATION ON DOM LOAD
