@@ -11,7 +11,7 @@ const NILE_CONFIG = {
   hostedDomain: "https://dalmare.nile.ng",
   merchantPhone: "+2348146891037",
   merchantWhatsApp: "2348146891037",
-  merchantEmail: "darasimi732@gmail.com",
+  merchantEmail: "Dalmarecom@gmail.com",
   storeName: "DALMARE",
   currency: "NGN",
   country: "Nigeria"

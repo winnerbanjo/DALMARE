@@ -492,11 +492,13 @@ async function syncNileBackend() {
       state.nileStore = storeRes.responseObject;
       const store = storeRes.responseObject;
 
-      // Update merchant address, phone, and store URL in footer and info pills
+      // Update merchant phone and email in footer and info pills
       document.querySelectorAll(".nile-store-name").forEach((el) => (el.textContent = store.name || "DALMARE"));
       document.querySelectorAll(".nile-store-phone").forEach((el) => (el.textContent = store.contact?.phone || "+2348146891037"));
-      document.querySelectorAll(".nile-store-email").forEach((el) => (el.textContent = store.contact?.email || "darasimi732@gmail.com"));
-      document.querySelectorAll(".nile-store-address").forEach((el) => (el.textContent = store.contact?.address || "2 Omo oba olukolu, Nigeria"));
+      document.querySelectorAll(".nile-store-email").forEach((el) => {
+        el.textContent = "Dalmarecom@gmail.com";
+        if (el.tagName === "A") el.setAttribute("href", "mailto:Dalmarecom@gmail.com");
+      });
     }
   } catch (err) {
     console.warn("Could not sync with Nile API:", err);
