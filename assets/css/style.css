@@ -221,6 +221,11 @@ body {
   object-position: center 62%;
 }
 
+.nile-product-card .nile-product-image {
+  object-fit: contain;
+  object-position: center;
+}
+
 /* Drawers & Modals Overlay */
 .drawer-backdrop {
   opacity: 0;

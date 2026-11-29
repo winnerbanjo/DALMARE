@@ -732,11 +732,11 @@ async function loadNileProducts() {
           onclick="selectNileProduct(${i})"
           role="button" tabindex="0"
         >
-          <div class="relative w-full aspect-[4/3] flex items-center justify-center overflow-hidden">
+          <div class="relative w-full aspect-[4/5] flex items-center justify-center overflow-hidden">
             <img
               src="${imgUrl}"
               alt="${p.name}"
-              class="w-full h-full nile-product-image group-hover:scale-105 transition-transform duration-300"
+              class="w-full h-full nile-product-image transition-transform duration-300"
               onerror="this.src='${getLocalFallback(p.name)}'"
             />
             ${p.isSoldOut ? `<span class="absolute top-2 left-2 bg-stone-900 text-white text-[9px] tracking-widest uppercase px-2 py-0.5 rounded">Sold Out</span>` : ""}
