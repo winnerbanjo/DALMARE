@@ -441,7 +441,7 @@ window.handleCheckoutSubmit = async function (e) {
   const paymentMethod = form.elements.namedItem("payment_method").value;
 
   if (paymentMethod !== "paystack") {
-    showToast("Please select Nile Paystack checkout to continue.");
+    showToast("Please select DALMARE Paystack to continue.");
     return;
   }
 
@@ -456,7 +456,7 @@ window.handleCheckoutSubmit = async function (e) {
     try {
       const store = await window.nileClient.getStore();
       if (!store?.success || !store.responseObject) {
-        throw new Error("Could not load Nile store settings. Please refresh and try again.");
+        throw new Error("Could not load checkout settings. Please refresh and try again.");
       }
       const shippingSettings = store.responseObject.settings?.shipping || {};
       const normalizeShippingValue = (value) => String(value || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -478,7 +478,7 @@ window.handleCheckoutSubmit = async function (e) {
             catalog?.error?.message ||
             catalog?.error ||
             catalog?.message ||
-            "Nile could not load the live catalog. Please refresh and try again."
+            "Could not load the live product catalog. Please refresh and try again."
           );
         }
         products = catalog.responseObject?.products || [];
@@ -496,7 +496,7 @@ window.handleCheckoutSubmit = async function (e) {
           : null);
 
         if (!product?.uuid) {
-          throw new Error(`Could not match "${item.name}" to a live Nile product. Refresh the storefront and try again.`);
+          throw new Error(`Could not match "${item.name}" to a live product. Refresh the page and try again.`);
         }
 
         return {
@@ -519,7 +519,7 @@ window.handleCheckoutSubmit = async function (e) {
         countryMatches(zone) && !zone.state && /everywhere|nationwide|allnigeria/.test(normalizeShippingValue(zone.name))
       );
       if (shippingSettings.feeActive && !selectedZone) {
-        throw new Error(`Nile has no delivery fee configured for ${stateVal}. Please contact the store before placing this order.`);
+        throw new Error(`No shipping rate is configured for ${stateVal}. Please contact the store before placing this order.`);
       }
       const freeShippingThreshold = Number(shippingSettings.freeShippingThreshold || 0);
       let shippingFee = shippingSettings.feeActive ? Number(selectedZone?.fee || 0) : 0;
@@ -545,7 +545,7 @@ window.handleCheckoutSubmit = async function (e) {
             checkout?.error?.message ||
             checkout?.error ||
             checkout?.message ||
-            "Nile could not create the order. Please try again."
+            "We could not create your order. Please try again."
           );
         }
         window.pendingNileOrder = checkout.responseObject;
@@ -554,16 +554,16 @@ window.handleCheckoutSubmit = async function (e) {
 
       const confirmedShippingFee = Number(nileOrder.shippingFee);
       if (!Number.isFinite(confirmedShippingFee) || confirmedShippingFee !== shippingFee) {
-        throw new Error("Nile did not apply the configured delivery fee to this order. Payment was not started; reopen checkout after confirming the Nile shipping zone.");
+        throw new Error("The shipping fee was not applied to this order. Payment was not started; reopen checkout or contact us.");
       }
       const serverTotal = Number(nileOrder.grandTotal ?? nileOrder.amountDue);
       const checkoutSummary = document.getElementById("checkout-order-summary");
       const checkoutTotal = document.getElementById("checkout-total-price");
       if (checkoutSummary) {
-        checkoutSummary.querySelector("[data-nile-shipping]")?.remove();
+        checkoutSummary.querySelector("[data-shipping-row]")?.remove();
         checkoutSummary.insertAdjacentHTML("beforeend", `
-          <div data-nile-shipping class="flex justify-between items-center text-xs py-2 mt-1 border-t border-stone-200">
-            <span class="text-stone-700">Nile delivery fee</span>
+          <div data-shipping-row class="flex justify-between items-center text-xs py-2 mt-1 border-t border-stone-200">
+            <span class="text-stone-700">Shipping</span>
             <span class="font-medium text-stone-900 font-mono">${formatPrice(shippingFee)}</span>
           </div>
         `);
@@ -574,20 +574,20 @@ window.handleCheckoutSubmit = async function (e) {
 
       const deliveryNote = document.getElementById("checkout-shipping-note");
       if (deliveryNote) {
-        deliveryNote.textContent = `Nile delivery fee: ${formatPrice(shippingFee)}. Review the final total, then continue to Paystack.`;
+        deliveryNote.textContent = `Shipping: ${formatPrice(shippingFee)}. Review the final total, then continue to DALMARE Paystack.`;
       }
 
       if (!window.pendingNilePaymentConfirmed) {
         window.pendingNilePaymentConfirmed = true;
         if (submitButton) {
           submitButton.disabled = false;
-          submitButton.textContent = "CONTINUE TO PAYSTACK";
+          submitButton.textContent = "CONTINUE TO DALMARE PAYSTACK";
         }
         return;
       }
 
       if (window.pendingNilePaymentAttempted) {
-        throw new Error("Nile already received a payment request for this order. Check Nile Orders before trying again.");
+        throw new Error("A payment attempt already exists for this order. Check its status before trying again.");
       }
       window.pendingNilePaymentAttempted = true;
       const payment = await window.nileClient.startPayment(nileOrder.id);
@@ -596,13 +596,13 @@ window.handleCheckoutSubmit = async function (e) {
           payment?.error?.message ||
           payment?.error ||
           payment?.message ||
-          "Nile could not start the payment. Please try again."
+          "We could not start the payment. Please try again."
         );
       }
 
       const authorizationUrl = payment.responseObject?.authorizationUrl;
       if (!authorizationUrl || new URL(authorizationUrl).protocol !== "https:") {
-        throw new Error("Nile did not return a secure payment link. Please contact the store.");
+        throw new Error("We could not create a secure payment link. Please contact the store.");
       }
 
       const paymentHost = new URL(authorizationUrl).hostname.toLowerCase();
@@ -610,7 +610,7 @@ window.handleCheckoutSubmit = async function (e) {
       const paystackHostedPayment = paymentHost === "paystack.com" || paymentHost.endsWith(".paystack.com");
       if (!nileHostedPayment && !paystackHostedPayment) {
         throw new Error(
-          "Nile returned an unsupported payment link, so it was not opened. Please contact the store."
+          "We could not verify the payment link, so it was not opened. Please contact the store."
         );
       }
 
@@ -619,13 +619,13 @@ window.handleCheckoutSubmit = async function (e) {
     } catch (error) {
       const message = String(error?.message || "");
       const friendlyMessage = /Payment_orderId_key|Unique constraint failed/i.test(message)
-        ? "Nile already has a payment attempt for this order. Check Nile Orders before trying again."
+        ? "A payment attempt already exists for this order. Check its status before trying again."
         : message || "Could not start payment. Please try again.";
       showToast(friendlyMessage);
       if (submitButton) {
         submitButton.disabled = Boolean(window.pendingNilePaymentAttempted);
         submitButton.textContent = window.pendingNilePaymentAttempted
-          ? "CHECK NILE ORDER STATUS"
+          ? "CHECK ORDER STATUS"
           : originalButtonText || "CONFIRM & PAY";
       }
     }
