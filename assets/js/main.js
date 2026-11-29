@@ -440,12 +440,12 @@ window.handleCheckoutSubmit = async function (e) {
   const stateVal = form.elements.namedItem("customer_state").value;
   const paymentMethod = form.elements.namedItem("payment_method").value;
 
-  if (paymentMethod !== "bank_transfer") {
-    showToast("Please select Nile bank transfer to continue.");
+  if (paymentMethod !== "paystack") {
+    showToast("Please select Nile Paystack checkout to continue.");
     return;
   }
 
-  if (paymentMethod === "bank_transfer") {
+  if (paymentMethod === "paystack") {
     const submitButton = document.getElementById("btn-submit-order");
     const originalButtonText = submitButton?.textContent;
     if (submitButton) {
@@ -455,8 +455,8 @@ window.handleCheckoutSubmit = async function (e) {
 
     try {
       const store = await window.nileClient.getStore();
-      if (!store?.success || store.responseObject?.paymentMethods?.bankTransfer !== true) {
-        throw new Error("Nile Bank Transfer is not active for this store. Please contact the store before submitting your order.");
+      if (!store?.success || !store.responseObject) {
+        throw new Error("Could not load Nile store settings. Please refresh and try again.");
       }
       const shippingSettings = store.responseObject.settings?.shipping || {};
       const normalizeShippingValue = (value) => String(value || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -574,14 +574,14 @@ window.handleCheckoutSubmit = async function (e) {
 
       const deliveryNote = document.getElementById("checkout-shipping-note");
       if (deliveryNote) {
-        deliveryNote.textContent = `Nile delivery fee: ${formatPrice(shippingFee)}. Review the final total, then continue to Bank Transfer.`;
+        deliveryNote.textContent = `Nile delivery fee: ${formatPrice(shippingFee)}. Review the final total, then continue to Paystack.`;
       }
 
       if (!window.pendingNilePaymentConfirmed) {
         window.pendingNilePaymentConfirmed = true;
         if (submitButton) {
           submitButton.disabled = false;
-          submitButton.textContent = "CONTINUE TO NILE BANK TRANSFER";
+          submitButton.textContent = "CONTINUE TO PAYSTACK";
         }
         return;
       }
@@ -605,14 +605,12 @@ window.handleCheckoutSubmit = async function (e) {
         throw new Error("Nile did not return a secure payment link. Please contact the store.");
       }
 
-      const paymentProvider = String(
-        payment.responseObject?.provider || payment.responseObject?.initializedPayment?.method || ""
-      ).toLowerCase();
       const paymentHost = new URL(authorizationUrl).hostname.toLowerCase();
       const nileHostedPayment = paymentHost === "nile.ng" || paymentHost.endsWith(".nile.ng");
-      if (paymentProvider.includes("paystack") || !nileHostedPayment) {
+      const paystackHostedPayment = paymentHost === "paystack.com" || paymentHost.endsWith(".paystack.com");
+      if (!nileHostedPayment && !paystackHostedPayment) {
         throw new Error(
-          "Nile did not return its Bank Transfer receipt page for this order. We stopped before opening another gateway. Please contact the store or try again later."
+          "Nile returned an unsupported payment link, so it was not opened. Please contact the store."
         );
       }
 
