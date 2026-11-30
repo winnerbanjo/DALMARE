@@ -226,6 +226,53 @@ body {
   object-position: center;
 }
 
+.catalog-card-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.catalog-card-title {
+  display: -webkit-box;
+  min-height: 2.5rem;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.catalog-card-action {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.7rem 0.25rem;
+  border: 1px solid #111111;
+  font-family: var(--font-sans);
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.catalog-card-action-outline {
+  color: #111111;
+  background: #ffffff;
+}
+
+.catalog-card-action-solid {
+  color: #ffffff;
+  background: #111111;
+  cursor: pointer;
+}
+
+.catalog-card-action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 /* Drawers & Modals Overlay */
 .drawer-backdrop {
   opacity: 0;

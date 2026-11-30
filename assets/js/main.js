@@ -877,7 +877,7 @@ async function loadNileCollectionProducts() {
       const hasStock = product.stock !== undefined && product.stock !== null && Number.isFinite(Number(product.stock));
       const stock = hasStock ? Number(product.stock) : null;
       const soldOut = product.isSoldOut === true || (hasStock && stock <= 0);
-      const availability = soldOut ? "SOLD OUT" : hasStock ? `${stock} ${stock === 1 ? "PIECE" : "PIECES"} AVAILABLE` : "AVAILABLE";
+      const availability = soldOut ? "SOLD OUT" : hasStock ? `${stock} IN STOCK` : "AVAILABLE";
       const availabilityClass = soldOut ? "text-stone-500" : "text-emerald-700";
 
       return `
@@ -886,16 +886,15 @@ async function loadNileCollectionProducts() {
             <a href="${safeProductUrl}" class="block aspect-square overflow-hidden rounded bg-[#FAF7F4] mb-4 md:mb-6 p-2 md:p-4 flex items-center justify-center">
               <img src="${image}" alt="${name}" loading="lazy" class="w-full h-full object-contain" onerror="this.src='${escapeCatalogText(getLocalFallback(product.name))}'" />
             </a>
-            <div class="flex flex-wrap justify-between items-baseline gap-x-2 mb-1">
-              <span class="text-[9px] md:text-[10px] tracking-ultra text-dalmare-gold font-semibold uppercase">DALMARE ATELIER</span>
-              <span class="text-[9px] text-emerald-700 font-mono font-medium ${availabilityClass}">${availability}</span>
+            <div class="flex justify-end mb-2">
+              <span class="text-[9px] tracking-wide font-mono font-medium ${availabilityClass}">${availability}</span>
             </div>
-            <h2 class="font-serif text-lg md:text-2xl text-stone-900 mb-1"><a href="${safeProductUrl}" class="hover:underline">${name}</a></h2>
-            <p class="text-base font-sans tracking-widest text-stone-950 font-medium mb-5">${priceLabel}</p>
+            <h2 class="catalog-card-title font-serif text-base md:text-2xl leading-tight text-stone-900 mb-2"><a href="${safeProductUrl}" class="hover:underline">${name}</a></h2>
+            <p class="text-sm md:text-base font-sans tracking-wider text-stone-950 font-medium mb-4">${priceLabel}</p>
           </div>
-          <div class="flex gap-2">
-            <a href="${safeProductUrl}" class="btn-luxury-dark flex-1 py-3 text-[10px] tracking-luxury text-center">VIEW PIECE</a>
-            <button onclick="addNileProductToCart(${index})" class="btn-luxury-solid px-3 md:px-5 py-3 text-[10px] tracking-luxury" ${soldOut ? "disabled aria-disabled=\"true\"" : ""}>+ BAG</button>
+          <div class="catalog-card-actions">
+            <a href="${safeProductUrl}" class="catalog-card-action catalog-card-action-outline">VIEW</a>
+            <button onclick="addNileProductToCart(${index})" class="catalog-card-action catalog-card-action-solid" ${soldOut ? "disabled aria-disabled=\"true\"" : ""}>+ BAG</button>
           </div>
         </article>`;
     }).join("");
