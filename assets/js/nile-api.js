@@ -189,15 +189,21 @@ class NileStorefrontClient {
 
   // 5. WhatsApp Direct Checkout (Official Nile Merchant integration)
   getWhatsAppCheckoutUrl(cart, customer = {}) {
-    const totalNGN = cart.reduce((sum, item) => sum + (item.basePriceNGN || 300000) * item.quantity, 0);
+    const subtotalNGN = cart.reduce((sum, item) => sum + (item.basePriceNGN || 300000) * item.quantity, 0);
+    const shippingFee = Number(customer.shippingFee || 0);
+    const totalNGN = Number(customer.grandTotal || (subtotalNGN + shippingFee));
     const formattedTotal = "₦" + totalNGN.toLocaleString("en-NG");
 
     let message = `*DALMARE LUXURY ATELIER — NEW ORDER INQUIRY*\n`;
-    message += `_Via Official Storefront (dalmare.nile.ng)_\n\n`;
+    message += `_Via the DALMARE online boutique_\n\n`;
     message += `*CLIENT DETAILS:*\n`;
     if (customer.name) message += `• Name: ${customer.name}\n`;
+    if (customer.email) message += `• Email: ${customer.email}\n`;
     if (customer.phone) message += `• Phone: ${customer.phone}\n`;
-    if (customer.address) message += `• Delivery Address: ${customer.address}\n\n`;
+    if (customer.address) message += `• Delivery Address: ${customer.address}\n`;
+    if (customer.state) message += `• State: ${customer.state}\n`;
+    if (customer.orderId) message += `• DALMARE Order Reference: ${customer.orderId}\n`;
+    message += "\n";
 
     message += `*ORDER ITEMS:*\n`;
     cart.forEach((item, i) => {
@@ -205,8 +211,8 @@ class NileStorefrontClient {
       message += `   Qty: ${item.quantity} × ₦${(item.basePriceNGN || 300000).toLocaleString("en-NG")}\n`;
     });
 
+    message += `\n*SHIPPING:* ${shippingFee > 0 ? "₦" + shippingFee.toLocaleString("en-NG") : "Complimentary Insured Delivery"}\n`;
     message += `\n*TOTAL AMOUNT:* ${formattedTotal}\n`;
-    message += `*SHIPPING:* Complimentary Insured Worldwide Delivery\n`;
     message += `*AUTHENTICITY:* Includes Serialized NFC Guarantee & Signature Box\n\n`;
     message += `Please confirm availability and dispatch schedule.`;
 

@@ -407,6 +407,9 @@ function populateTransferInstructions(order, shippingFee, total) {
     receiptInput.disabled = false;
     receiptInput.required = true;
   }
+  document.querySelectorAll('input[name="payment_method"]').forEach((option) => {
+    option.disabled = true;
+  });
   if (deliveryNote) {
     deliveryNote.textContent = `Shipping: ${formatPrice(shippingFee)}. Transfer ${formatPrice(total)} and upload your receipt to complete your order.`;
   }
@@ -494,6 +497,7 @@ window.handleCheckoutSubmit = async function (e) {
   const phone = form.elements.namedItem("customer_phone").value.trim();
   const address = form.elements.namedItem("customer_address").value.trim();
   const stateVal = form.elements.namedItem("customer_state").value;
+  const paymentMethod = form.querySelector('input[name="payment_method"]:checked')?.value || "bank_transfer";
   const submitButton = document.getElementById("btn-submit-order");
   const originalButtonText = submitButton?.textContent;
   const receiptInput = form.elements.namedItem("transfer-receipt-file");
@@ -642,6 +646,22 @@ window.handleCheckoutSubmit = async function (e) {
     if (!Number.isFinite(serverTotal) || serverTotal <= 0) {
       throw new Error("We could not confirm the order total. Please contact the store before transferring.");
     }
+
+    if (paymentMethod === "whatsapp") {
+      const whatsappUrl = window.nileClient.getWhatsAppCheckoutUrl(state.cart, {
+        name,
+        email,
+        phone,
+        address,
+        state: stateVal,
+        orderId: nileOrder.id,
+        shippingFee,
+        grandTotal: serverTotal
+      });
+      window.location.assign(whatsappUrl);
+      return;
+    }
+
     window.pendingTransferItems = state.cart.map((item) => ({
       name: item.name,
       variantName: item.variantName,
@@ -863,8 +883,8 @@ async function loadNileCollectionProducts() {
       return `
         <article class="catalog-card group bg-white rounded border border-stone-200/80 p-3 md:p-6 flex flex-col justify-between hover:shadow-xl transition-all duration-300">
           <div>
-            <a href="${safeProductUrl}" class="block aspect-[4/3] overflow-hidden rounded bg-[#FAF7F4] mb-4 md:mb-6 p-2 md:p-4 flex items-center justify-center">
-              <img src="${image}" alt="${name}" loading="lazy" class="max-h-full max-w-full object-contain" onerror="this.src='${escapeCatalogText(getLocalFallback(product.name))}'" />
+            <a href="${safeProductUrl}" class="block aspect-square overflow-hidden rounded bg-[#FAF7F4] mb-4 md:mb-6 p-2 md:p-4 flex items-center justify-center">
+              <img src="${image}" alt="${name}" loading="lazy" class="w-full h-full object-contain" onerror="this.src='${escapeCatalogText(getLocalFallback(product.name))}'" />
             </a>
             <div class="flex flex-wrap justify-between items-baseline gap-x-2 mb-1">
               <span class="text-[9px] md:text-[10px] tracking-ultra text-dalmare-gold font-semibold uppercase">DALMARE ATELIER</span>

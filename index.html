@@ -686,9 +686,15 @@
         <!-- Bank Transfer Instructions -->
         <div class="pt-2">
           <label class="block text-[10px] tracking-luxury uppercase text-stone-700 font-medium mb-2">Payment Method</label>
-          <div class="border border-stone-300 p-3 rounded">
-            <span class="text-xs font-semibold block text-stone-900">Direct Bank Transfer</span>
-            <span class="text-[10px] text-stone-500 block">Confirm your order to view the account details and upload your receipt.</span>
+          <div class="space-y-2">
+            <label class="flex items-start gap-3 border border-stone-300 p-3 rounded cursor-pointer hover:border-stone-900">
+              <input type="radio" name="payment_method" value="bank_transfer" checked onchange="document.getElementById('btn-submit-order').textContent = 'CREATE ORDER & SHOW TRANSFER DETAILS'" class="mt-0.5 text-stone-900 focus:ring-0" />
+              <span><span class="text-xs font-semibold block text-stone-900">Direct Bank Transfer</span><span class="text-[10px] text-stone-500 block">Create your order, transfer to Moniepoint, and upload your receipt.</span></span>
+            </label>
+            <label class="flex items-start gap-3 border border-stone-300 p-3 rounded cursor-pointer hover:border-stone-900">
+              <input type="radio" name="payment_method" value="whatsapp" onchange="document.getElementById('btn-submit-order').textContent = 'CONTINUE TO WHATSAPP CONCIERGE'" class="mt-0.5 text-stone-900 focus:ring-0" />
+              <span><span class="text-xs font-semibold block text-stone-900">WhatsApp Concierge</span><span class="text-[10px] text-stone-500 block">Send your order details to DALMARE to complete with our team.</span></span>
+            </label>
           </div>
         </div>
 
