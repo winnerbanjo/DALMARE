@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Received | DALMARE</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body class="min-h-screen bg-dalmare-cream text-stone-900 flex items-center justify-center p-6">
+  <main class="w-full max-w-xl bg-white border border-stone-200 shadow-xl p-8 md:p-12 text-center">
+    <p class="text-[10px] tracking-[0.3em] uppercase text-stone-500">DALMARE ATELIER</p>
+    <h1 class="font-serif text-3xl md:text-4xl mt-5">Your order is received</h1>
+    <p class="text-sm text-stone-600 mt-4 leading-6">Your transfer receipt has been uploaded. We’ll verify the payment and contact you with your order update.</p>
+    <div class="mt-8 py-4 border-y border-stone-200">
+      <p class="text-[10px] tracking-widest uppercase text-stone-500">Order reference</p>
+      <p id="confirmation-order-id" class="font-mono text-lg mt-1"></p>
+    </div>
+    <p class="text-xs text-stone-500 mt-6">Your order is recorded while payment is being verified.</p>
+    <a href="index.html" class="btn-luxury-solid inline-flex mt-8 px-8 py-4 text-xs tracking-ultra uppercase">Return to DALMARE</a>
+  </main>
+  <script>
+    const orderId = new URLSearchParams(window.location.search).get("orderId");
+    document.getElementById("confirmation-order-id").textContent = orderId || "—";
+  </script>
+</body>
+</html>

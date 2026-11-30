@@ -388,23 +388,63 @@ window.closeQuickView = function () {
 };
 
 // 7. NILE CHECKOUT MODAL & ACTIONS
+function populateTransferInstructions(order, shippingFee, total) {
+  const bankName = document.getElementById("transfer-account-bank");
+  const accountName = document.getElementById("transfer-account-name");
+  const accountNumber = document.getElementById("transfer-account-number");
+  const orderNumber = document.getElementById("transfer-order-number");
+  const transferPanel = document.getElementById("transfer-payment-panel");
+  const receiptInput = document.getElementById("transfer-receipt-file");
+  const deliveryNote = document.getElementById("checkout-shipping-note");
+  const submitButton = document.getElementById("btn-submit-order");
+
+  if (bankName) bankName.textContent = "Moniepoint MFB";
+  if (accountName) accountName.textContent = "Dalmare Elegance Designs Businesses";
+  if (accountNumber) accountNumber.textContent = "3009551631";
+  if (orderNumber) orderNumber.textContent = String(order.id);
+  if (transferPanel) transferPanel.classList.remove("hidden");
+  if (receiptInput) {
+    receiptInput.disabled = false;
+    receiptInput.required = true;
+  }
+  if (deliveryNote) {
+    deliveryNote.textContent = `Shipping: ${formatPrice(shippingFee)}. Transfer ${formatPrice(total)} and upload your receipt to complete your order.`;
+  }
+  if (submitButton) {
+    submitButton.disabled = false;
+    submitButton.textContent = "UPLOAD RECEIPT & COMPLETE ORDER";
+  }
+}
+
 window.openCheckoutModal = function () {
   closeDrawers();
-  window.pendingNileOrder = null;
-  window.pendingNilePaymentConfirmed = false;
-  window.pendingNilePaymentAttempted = false;
+  if (!window.pendingNileOrder) {
+    try {
+      const savedPendingOrder = JSON.parse(sessionStorage.getItem("dalmare_pending_transfer_order") || "null");
+      if (savedPendingOrder?.order?.id) {
+        window.pendingNileOrder = savedPendingOrder.order;
+        window.pendingTransferItems = savedPendingOrder.items || [];
+        window.pendingTransferShippingFee = Number(savedPendingOrder.shippingFee || 0);
+        window.pendingTransferTotal = Number(savedPendingOrder.total || 0);
+      }
+    } catch {}
+  }
+  window.pendingTransferOrderReady = Boolean(window.pendingNileOrder);
   const modal = document.getElementById("checkout-modal");
   const checkoutSummary = document.getElementById("checkout-order-summary");
   const checkoutTotal = document.getElementById("checkout-total-price");
 
-  const totalNGN = state.cart.reduce((sum, item) => sum + item.basePriceNGN * item.quantity, 0);
+  const summaryItems = window.pendingTransferOrderReady ? window.pendingTransferItems : state.cart;
+  const totalNGN = window.pendingTransferOrderReady
+    ? window.pendingTransferTotal
+    : state.cart.reduce((sum, item) => sum + item.basePriceNGN * item.quantity, 0);
 
   if (checkoutTotal) {
     checkoutTotal.textContent = formatPrice(totalNGN);
   }
 
   if (checkoutSummary) {
-    checkoutSummary.innerHTML = state.cart
+    checkoutSummary.innerHTML = summaryItems
       .map(
         (item) => `
       <div class="flex justify-between items-center text-xs py-1.5 border-b border-stone-100">
@@ -414,6 +454,22 @@ window.openCheckoutModal = function () {
     `
       )
       .join("");
+    if (window.pendingTransferOrderReady) {
+      checkoutSummary.insertAdjacentHTML("beforeend", `
+        <div data-shipping-row class="flex justify-between items-center text-xs py-2 mt-1 border-t border-stone-200">
+          <span class="text-stone-700">Shipping</span>
+          <span class="font-medium text-stone-900 font-mono">${formatPrice(window.pendingTransferShippingFee)}</span>
+        </div>
+      `);
+    }
+  }
+
+  if (window.pendingTransferOrderReady) {
+    populateTransferInstructions(
+      window.pendingNileOrder,
+      window.pendingTransferShippingFee,
+      window.pendingTransferTotal
+    );
   }
 
   if (modal) {
@@ -438,196 +494,199 @@ window.handleCheckoutSubmit = async function (e) {
   const phone = form.elements.namedItem("customer_phone").value.trim();
   const address = form.elements.namedItem("customer_address").value.trim();
   const stateVal = form.elements.namedItem("customer_state").value;
-  const paymentMethod = form.elements.namedItem("payment_method").value;
-
-  if (paymentMethod !== "paystack") {
-    showToast("Please select DALMARE Paystack to continue.");
-    return;
+  const submitButton = document.getElementById("btn-submit-order");
+  const originalButtonText = submitButton?.textContent;
+  const receiptInput = form.elements.namedItem("transfer-receipt-file");
+  if (submitButton) {
+    submitButton.disabled = true;
+    submitButton.textContent = window.pendingTransferOrderReady
+      ? "UPLOADING RECEIPT…"
+      : "CREATING YOUR ORDER…";
   }
 
-  if (paymentMethod === "paystack") {
-    const submitButton = document.getElementById("btn-submit-order");
-    const originalButtonText = submitButton?.textContent;
-    if (submitButton) {
-      submitButton.disabled = true;
-      submitButton.textContent = "PREPARING SECURE PAYMENT…";
+  try {
+    if (window.pendingTransferOrderReady) {
+      const receipt = receiptInput?.files?.[0];
+      if (!receipt) throw new Error("Choose your transfer receipt to complete the order.");
+      const allowedTypes = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
+      if (!allowedTypes.includes(receipt.type)) {
+        throw new Error("Upload a JPG, PNG, WebP, or PDF receipt.");
+      }
+      if (receipt.size > 4 * 1024 * 1024) {
+        throw new Error("The receipt must be 4 MB or smaller.");
+      }
+
+      const response = await fetch(`/api/receipt-upload?orderId=${encodeURIComponent(window.pendingNileOrder.id)}`, {
+        method: "POST",
+        headers: { "Content-Type": receipt.type },
+        body: receipt
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || "We could not upload your receipt. Please try again.");
+      }
+
+      try {
+        sessionStorage.removeItem("dalmare_pending_transfer_order");
+        localStorage.setItem("dalmare_cart", "[]");
+      } catch {}
+      const confirmationUrl = new URL("/order-confirmation.html", window.location.origin);
+      confirmationUrl.searchParams.set("orderId", String(window.pendingNileOrder.id));
+      window.location.assign(confirmationUrl.toString());
+      return;
     }
 
-    try {
-      const store = await window.nileClient.getStore();
-      if (!store?.success || !store.responseObject) {
-        throw new Error("Could not load checkout settings. Please refresh and try again.");
+    const store = await window.nileClient.getStore();
+    if (!store?.success || !store.responseObject) {
+      throw new Error("Could not load checkout settings. Please refresh and try again.");
+    }
+    const shippingSettings = store.responseObject.settings?.shipping || {};
+    const normalizeShippingValue = (value) => String(value || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+    const countryMatches = (zone) => {
+      const zoneCountry = normalizeShippingValue(zone.country);
+      return !zoneCountry || ["nigeria", "ng"].includes(zoneCountry);
+    };
+
+    let products = [
+      ...nileProducts,
+      ...(activeNileProduct && !nileProducts.some((p) => p.uuid === activeNileProduct.uuid)
+        ? [activeNileProduct]
+        : [])
+    ];
+    if (!products.length) {
+      const catalog = await window.nileClient.getProducts({ limit: 12 });
+      if (!catalog?.success) {
+        throw new Error(
+          catalog?.error?.message ||
+          catalog?.error ||
+          catalog?.message ||
+          "Could not load the live product catalog. Please refresh and try again."
+        );
       }
-      const shippingSettings = store.responseObject.settings?.shipping || {};
-      const normalizeShippingValue = (value) => String(value || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
-      const countryMatches = (zone) => {
-        const zoneCountry = normalizeShippingValue(zone.country);
-        return !zoneCountry || ["nigeria", "ng"].includes(zoneCountry);
+      products = catalog.responseObject?.products || [];
+      nileProducts = products;
+      activeNileProduct = products[0] || null;
+    }
+    const items = state.cart.map((item) => {
+      const product = products.find((p) =>
+        p.uuid === item.nileUuid ||
+        p.uuid === item.productId ||
+        p.name === item.name ||
+        p.name.replace(/\s+[—-]\s+.*$/, "") === item.name
+      ) || (products.length === 1 && item.name.toUpperCase().includes("DALMARE SIGNATURE")
+        ? products[0]
+        : null);
+
+      if (!product?.uuid) {
+        throw new Error(`Could not match "${item.name}" to a live product. Refresh the page and try again.`);
+      }
+
+      return {
+        productId: product.uuid,
+        productName: product.name,
+        productPrice: Number(item.basePriceNGN || product.discountedPrice || product.price),
+        quantity: Number(item.quantity)
       };
+    });
 
-      let products = [
-        ...nileProducts,
-        ...(activeNileProduct && !nileProducts.some((p) => p.uuid === activeNileProduct.uuid)
-          ? [activeNileProduct]
-          : [])
-      ];
-      if (!products.length) {
-        const catalog = await window.nileClient.getProducts({ limit: 12 });
-        if (!catalog?.success) {
-          throw new Error(
-            catalog?.error?.message ||
-            catalog?.error ||
-            catalog?.message ||
-            "Could not load the live product catalog. Please refresh and try again."
-          );
-        }
-        products = catalog.responseObject?.products || [];
-        nileProducts = products;
-        activeNileProduct = products[0] || null;
-      }
-      const items = state.cart.map((item) => {
-        const product = products.find((p) =>
-          p.uuid === item.nileUuid ||
-          p.uuid === item.productId ||
-          p.name === item.name ||
-          p.name.replace(/\s+[—-]\s+.*$/, "") === item.name
-        ) || (products.length === 1 && item.name.toUpperCase().includes("DALMARE SIGNATURE")
-          ? products[0]
-          : null);
+    if (!items.length || items.some((item) => !Number.isInteger(item.quantity) || item.quantity < 1)) {
+      throw new Error("Your bag is empty or has an invalid quantity.");
+    }
 
-        if (!product?.uuid) {
-          throw new Error(`Could not match "${item.name}" to a live product. Refresh the page and try again.`);
-        }
+    const subtotalAmount = items.reduce((sum, item) => sum + item.productPrice * item.quantity, 0);
+    const zones = Array.isArray(shippingSettings.zones) ? shippingSettings.zones : [];
+    const selectedZone = zones.find((zone) =>
+      countryMatches(zone) && normalizeShippingValue(zone.state) === normalizeShippingValue(stateVal)
+    ) || zones.find((zone) =>
+      countryMatches(zone) && !zone.state && /everywhere|nationwide|allnigeria/.test(normalizeShippingValue(zone.name))
+    );
+    if (shippingSettings.feeActive && !selectedZone) {
+      throw new Error(`No shipping rate is configured for ${stateVal}. Please contact the store before placing this order.`);
+    }
+    const freeShippingThreshold = Number(shippingSettings.freeShippingThreshold || 0);
+    let shippingFee = shippingSettings.feeActive ? Number(selectedZone?.fee || 0) : 0;
+    if (freeShippingThreshold > 0 && subtotalAmount >= freeShippingThreshold) shippingFee = 0;
 
-        return {
-          productId: product.uuid,
-          productName: product.name,
-          productPrice: Number(item.basePriceNGN || product.discountedPrice || product.price),
-          quantity: Number(item.quantity)
-        };
+    if (!window.pendingNileOrder) {
+      const checkout = await window.nileClient.createCheckout({
+        name,
+        email,
+        phone,
+        address,
+        state: stateVal,
+        city: stateVal === "Lagos" ? "Lagos" : stateVal,
+        country: "NG",
+        shippingFee,
+        shippingZoneName: selectedZone?.name || "",
+        subtotalAmount,
+        grandTotal: subtotalAmount + shippingFee,
+        items
       });
-
-      if (!items.length || items.some((item) => !Number.isInteger(item.quantity) || item.quantity < 1)) {
-        throw new Error("Your bag is empty or has an invalid quantity.");
-      }
-
-      const subtotalAmount = items.reduce((sum, item) => sum + item.productPrice * item.quantity, 0);
-      const zones = Array.isArray(shippingSettings.zones) ? shippingSettings.zones : [];
-      const selectedZone = zones.find((zone) =>
-        countryMatches(zone) && normalizeShippingValue(zone.state) === normalizeShippingValue(stateVal)
-      ) || zones.find((zone) =>
-        countryMatches(zone) && !zone.state && /everywhere|nationwide|allnigeria/.test(normalizeShippingValue(zone.name))
-      );
-      if (shippingSettings.feeActive && !selectedZone) {
-        throw new Error(`No shipping rate is configured for ${stateVal}. Please contact the store before placing this order.`);
-      }
-      const freeShippingThreshold = Number(shippingSettings.freeShippingThreshold || 0);
-      let shippingFee = shippingSettings.feeActive ? Number(selectedZone?.fee || 0) : 0;
-      if (freeShippingThreshold > 0 && subtotalAmount >= freeShippingThreshold) shippingFee = 0;
-
-      if (!window.pendingNileOrder) {
-        const checkout = await window.nileClient.createCheckout({
-          name,
-          email,
-          phone,
-          address,
-          state: stateVal,
-          city: stateVal === "Lagos" ? "Lagos" : stateVal,
-          country: "NG",
-          shippingFee,
-          shippingZoneName: selectedZone?.name || "",
-          subtotalAmount,
-          grandTotal: subtotalAmount + shippingFee,
-          items
-        });
-        if (!checkout?.success || !checkout.responseObject?.id) {
-          throw new Error(
-            checkout?.error?.message ||
-            checkout?.error ||
-            checkout?.message ||
-            "We could not create your order. Please try again."
-          );
-        }
-        window.pendingNileOrder = checkout.responseObject;
-      }
-      const nileOrder = window.pendingNileOrder;
-
-      const confirmedShippingFee = Number(nileOrder.shippingFee);
-      if (!Number.isFinite(confirmedShippingFee) || confirmedShippingFee !== shippingFee) {
-        throw new Error("The shipping fee was not applied to this order. Payment was not started; reopen checkout or contact us.");
-      }
-      const serverTotal = Number(nileOrder.grandTotal ?? nileOrder.amountDue);
-      const checkoutSummary = document.getElementById("checkout-order-summary");
-      const checkoutTotal = document.getElementById("checkout-total-price");
-      if (checkoutSummary) {
-        checkoutSummary.querySelector("[data-shipping-row]")?.remove();
-        checkoutSummary.insertAdjacentHTML("beforeend", `
-          <div data-shipping-row class="flex justify-between items-center text-xs py-2 mt-1 border-t border-stone-200">
-            <span class="text-stone-700">Shipping</span>
-            <span class="font-medium text-stone-900 font-mono">${formatPrice(shippingFee)}</span>
-          </div>
-        `);
-      }
-      if (checkoutTotal && Number.isFinite(serverTotal)) {
-        checkoutTotal.textContent = formatPrice(serverTotal);
-      }
-
-      const deliveryNote = document.getElementById("checkout-shipping-note");
-      if (deliveryNote) {
-        deliveryNote.textContent = `Shipping: ${formatPrice(shippingFee)}. Review the final total, then continue to DALMARE Paystack.`;
-      }
-
-      if (!window.pendingNilePaymentConfirmed) {
-        window.pendingNilePaymentConfirmed = true;
-        if (submitButton) {
-          submitButton.disabled = false;
-          submitButton.textContent = "CONTINUE TO DALMARE PAYSTACK";
-        }
-        return;
-      }
-
-      if (window.pendingNilePaymentAttempted) {
-        throw new Error("A payment attempt already exists for this order. Check its status before trying again.");
-      }
-      window.pendingNilePaymentAttempted = true;
-      const payment = await window.nileClient.startPayment(nileOrder.id);
-      if (!payment?.success) {
+      if (!checkout?.success || !checkout.responseObject?.id) {
         throw new Error(
-          payment?.error?.message ||
-          payment?.error ||
-          payment?.message ||
-          "We could not start the payment. Please try again."
+          checkout?.error?.message ||
+          checkout?.error ||
+          checkout?.message ||
+          "We could not create your order. Please try again."
         );
       }
+      window.pendingNileOrder = checkout.responseObject;
+    }
+    const nileOrder = window.pendingNileOrder;
 
-      const authorizationUrl = payment.responseObject?.authorizationUrl;
-      if (!authorizationUrl || new URL(authorizationUrl).protocol !== "https:") {
-        throw new Error("We could not create a secure payment link. Please contact the store.");
-      }
+    const confirmedShippingFee = Number(nileOrder.shippingFee);
+    if (!Number.isFinite(confirmedShippingFee) || confirmedShippingFee !== shippingFee) {
+      throw new Error("The shipping fee was not applied to this order. Please reopen checkout or contact us.");
+    }
+    const serverTotal = Number(nileOrder.grandTotal ?? nileOrder.amountDue);
+    if (!Number.isFinite(serverTotal) || serverTotal <= 0) {
+      throw new Error("We could not confirm the order total. Please contact the store before transferring.");
+    }
+    window.pendingTransferItems = state.cart.map((item) => ({
+      name: item.name,
+      variantName: item.variantName,
+      quantity: item.quantity,
+      basePriceNGN: item.basePriceNGN
+    }));
+    window.pendingTransferShippingFee = shippingFee;
+    window.pendingTransferTotal = serverTotal;
+    try {
+      sessionStorage.setItem("dalmare_pending_transfer_order", JSON.stringify({
+        order: { id: nileOrder.id },
+        items: window.pendingTransferItems,
+        shippingFee,
+        total: serverTotal
+      }));
+    } catch {}
+    const checkoutSummary = document.getElementById("checkout-order-summary");
+    const checkoutTotal = document.getElementById("checkout-total-price");
+    if (checkoutSummary) {
+      checkoutSummary.querySelector("[data-shipping-row]")?.remove();
+      checkoutSummary.insertAdjacentHTML("beforeend", `
+        <div data-shipping-row class="flex justify-between items-center text-xs py-2 mt-1 border-t border-stone-200">
+          <span class="text-stone-700">Shipping</span>
+          <span class="font-medium text-stone-900 font-mono">${formatPrice(shippingFee)}</span>
+        </div>
+      `);
+    }
+    if (checkoutTotal && Number.isFinite(serverTotal)) {
+      checkoutTotal.textContent = formatPrice(serverTotal);
+    }
 
-      const paymentHost = new URL(authorizationUrl).hostname.toLowerCase();
-      const nileHostedPayment = paymentHost === "nile.ng" || paymentHost.endsWith(".nile.ng");
-      const paystackHostedPayment = paymentHost === "paystack.com" || paymentHost.endsWith(".paystack.com");
-      if (!nileHostedPayment && !paystackHostedPayment) {
-        throw new Error(
-          "We could not verify the payment link, so it was not opened. Please contact the store."
-        );
-      }
+    const deliveryNote = document.getElementById("checkout-shipping-note");
+    if (deliveryNote) {
+      deliveryNote.textContent = `Shipping: ${formatPrice(shippingFee)}. Review the total and confirm to see transfer details.`;
+    }
 
-      if (submitButton) submitButton.textContent = "REDIRECTING TO PAYMENT…";
-      window.location.assign(authorizationUrl);
-    } catch (error) {
-      const message = String(error?.message || "");
-      const friendlyMessage = /Payment_orderId_key|Unique constraint failed/i.test(message)
-        ? "A payment attempt already exists for this order. Check its status before trying again."
-        : message || "Could not start payment. Please try again.";
-      showToast(friendlyMessage);
-      if (submitButton) {
-        submitButton.disabled = Boolean(window.pendingNilePaymentAttempted);
-        submitButton.textContent = window.pendingNilePaymentAttempted
-          ? "CHECK ORDER STATUS"
-          : originalButtonText || "CONFIRM & PAY";
-      }
+    window.pendingTransferOrderReady = true;
+    populateTransferInstructions(nileOrder, shippingFee, serverTotal);
+  } catch (error) {
+    showToast(String(error?.message || "Could not complete your order. Please try again."));
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.textContent = window.pendingTransferOrderReady
+        ? "UPLOAD RECEIPT & COMPLETE ORDER"
+        : originalButtonText || "CREATE ORDER & SHOW TRANSFER DETAILS";
     }
   }
 };
