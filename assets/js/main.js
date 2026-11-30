@@ -773,6 +773,8 @@ async function loadNileProducts() {
     nileProducts = products;
     activeNileProduct = products[0];
     const isSingleProduct = products.length === 1;
+    grid.classList.toggle("grid-cols-2", !isSingleProduct);
+    grid.classList.toggle("grid-cols-1", isSingleProduct);
     grid.classList.toggle("md:grid-cols-3", !isSingleProduct);
     grid.classList.toggle("max-w-4xl", !isSingleProduct);
     grid.classList.toggle("max-w-md", isSingleProduct);
