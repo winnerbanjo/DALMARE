@@ -711,6 +711,7 @@ async function syncNileBackend() {
 
   // Load & render live Nile products in the signature section
   await loadNileProducts();
+  await loadNileCollectionProducts();
 }
 
 // Local fallback images keyed by rough name matching
@@ -815,6 +816,82 @@ async function loadNileProducts() {
     if (loading) loading.style.display = "none";
   }
 }
+
+function escapeCatalogText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
+async function loadNileCollectionProducts() {
+  const grid = document.getElementById("catalog-grid");
+  if (!grid) return;
+
+  const count = document.getElementById("catalog-product-count");
+  try {
+    const response = await window.nileClient.getProducts({ limit: 100 });
+    if (!response?.success) {
+      throw new Error(response?.error?.message || response?.error || response?.message || "Could not load the Nile catalog.");
+    }
+
+    const products = response.responseObject?.products || [];
+    nileProducts = products;
+    if (count) count.textContent = `${products.length} ${products.length === 1 ? "PRODUCT" : "PRODUCTS"}`;
+
+    if (!products.length) {
+      grid.innerHTML = '<p class="col-span-2 md:col-span-3 text-center py-16 text-xs tracking-widest uppercase text-stone-400">No products are currently available.</p>';
+      return;
+    }
+
+    grid.innerHTML = products.map((product, index) => {
+      const name = escapeCatalogText(product.name || "DALMARE PRODUCT");
+      const image = escapeCatalogText(getNileProductImage(product));
+      const productUrl = `product.html?id=${encodeURIComponent(product.uuid || "")}`;
+      const safeProductUrl = escapeCatalogText(productUrl);
+      const price = Number(product.discountedPrice ?? product.price);
+      const priceLabel = Number.isFinite(price) ? formatNGN(price) : "PRICE ON REQUEST";
+      const hasStock = product.stock !== undefined && product.stock !== null && Number.isFinite(Number(product.stock));
+      const stock = hasStock ? Number(product.stock) : null;
+      const soldOut = product.isSoldOut === true || (hasStock && stock <= 0);
+      const availability = soldOut ? "SOLD OUT" : hasStock ? `${stock} ${stock === 1 ? "PIECE" : "PIECES"} AVAILABLE` : "AVAILABLE";
+      const availabilityClass = soldOut ? "text-stone-500" : "text-emerald-700";
+
+      return `
+        <article class="catalog-card group bg-white rounded border border-stone-200/80 p-3 md:p-6 flex flex-col justify-between hover:shadow-xl transition-all duration-300">
+          <div>
+            <a href="${safeProductUrl}" class="block aspect-[4/3] overflow-hidden rounded bg-[#FAF7F4] mb-4 md:mb-6 p-2 md:p-4 flex items-center justify-center">
+              <img src="${image}" alt="${name}" loading="lazy" class="max-h-full max-w-full object-contain" onerror="this.src='${escapeCatalogText(getLocalFallback(product.name))}'" />
+            </a>
+            <div class="flex flex-wrap justify-between items-baseline gap-x-2 mb-1">
+              <span class="text-[9px] md:text-[10px] tracking-ultra text-dalmare-gold font-semibold uppercase">DALMARE ATELIER</span>
+              <span class="text-[9px] text-emerald-700 font-mono font-medium ${availabilityClass}">${availability}</span>
+            </div>
+            <h2 class="font-serif text-lg md:text-2xl text-stone-900 mb-1"><a href="${safeProductUrl}" class="hover:underline">${name}</a></h2>
+            <p class="text-base font-sans tracking-widest text-stone-950 font-medium mb-5">${priceLabel}</p>
+          </div>
+          <div class="flex gap-2">
+            <a href="${safeProductUrl}" class="btn-luxury-dark flex-1 py-3 text-[10px] tracking-luxury text-center">VIEW PIECE</a>
+            <button onclick="addNileProductToCart(${index})" class="btn-luxury-solid px-3 md:px-5 py-3 text-[10px] tracking-luxury" ${soldOut ? "disabled aria-disabled=\"true\"" : ""}>+ BAG</button>
+          </div>
+        </article>`;
+    }).join("");
+  } catch (error) {
+    console.warn("Could not load the live Nile collection:", error);
+    if (count) count.textContent = "LIVE CATALOG UNAVAILABLE";
+    grid.innerHTML = '<p class="col-span-2 md:col-span-3 text-center py-16 text-xs tracking-widest uppercase text-stone-500">We could not load the live collection. Please refresh to try again.</p>';
+  }
+}
+
+window.addNileProductToCart = function (index) {
+  const product = nileProducts[index];
+  if (!product) return;
+  activeNileProduct = product;
+  window.addToCart();
+};
 
 window.selectNileProduct = function(idx) {
   // Deactivate all cards

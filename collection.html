@@ -122,17 +122,13 @@
   <div class="bg-white border-b border-stone-200/80 sticky top-[72px] z-30 shadow-sm">
     <div class="max-w-7xl mx-auto px-6 md:px-12 py-4 flex flex-wrap items-center justify-between gap-4">
       
-      <!-- Filter Chips -->
-      <div class="flex items-center gap-2 overflow-x-auto text-[11px] font-medium tracking-luxury uppercase">
-        <button onclick="filterCatalog('all')" class="filter-btn active px-4 py-2 bg-stone-900 text-white rounded">ALL PIECES (3)</button>
-        <button onclick="filterCatalog('yellow')" class="filter-btn px-4 py-2 border border-stone-300 hover:border-stone-900 text-stone-700 rounded transition-colors">OCHRE SAFFRON</button>
-        <button onclick="filterCatalog('black')" class="filter-btn px-4 py-2 border border-stone-300 hover:border-stone-900 text-stone-700 rounded transition-colors">NOIR OBSIDIAN</button>
-        <button onclick="filterCatalog('cognac')" class="filter-btn px-4 py-2 border border-stone-300 hover:border-stone-900 text-stone-700 rounded transition-colors">COGNAC TERRACOTTA</button>
+      <div class="flex items-center gap-4 text-[10px] tracking-ultra uppercase text-stone-600">
+        <span>LIVE NILE CATALOG</span>
       </div>
 
       <!-- Sorting & Info -->
       <div class="flex items-center gap-4 text-xs text-stone-500">
-        <span class="text-[10px] tracking-ultra uppercase text-stone-800 font-mono">3 EXCLUSIVE SILHOUETTES</span>
+        <span id="catalog-product-count" class="text-[10px] tracking-ultra uppercase text-stone-800 font-mono">Loading products…</span>
       </div>
 
     </div>
@@ -145,134 +141,7 @@
     <div class="max-w-7xl mx-auto">
       
       <div id="catalog-grid" class="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-8 lg:gap-10">
-        
-        <!-- CARD 1: Ochre Saffron -->
-        <div class="catalog-card group bg-white rounded border border-stone-200/80 p-3 md:p-6 flex flex-col justify-between hover:shadow-xl transition-all duration-300" data-color="yellow">
-          <div>
-            <!-- Dual Image Container -->
-            <a href="product.html?variant=yellow" class="relative block aspect-[4/3] overflow-hidden rounded bg-[#FAF7F4] mb-6 flex items-center justify-center p-4">
-              <!-- Default: Studio bag cutout -->
-              <img 
-                src="assets/images/bag-yellow.png" 
-                alt="Dalmare Signature Ochre Saffron" 
-                class="max-h-full max-w-full object-contain transition-opacity duration-500 group-hover:opacity-0"
-              />
-              <!-- Hover: Model wearing the bag -->
-              <img 
-                src="assets/images/campaign-yellow-model.jpg" 
-                alt="Model styling Ochre Saffron" 
-                class="absolute inset-0 w-full h-full object-cover transition-opacity duration-500 opacity-0 group-hover:opacity-100"
-              />
-              <span class="absolute top-3 left-3 bg-stone-900 text-white text-[9px] tracking-ultra uppercase px-2 py-0.5">
-                DEBUT RUN
-              </span>
-            </a>
-
-            <!-- Metadata -->
-            <div class="flex justify-between items-baseline mb-1">
-              <span class="text-[10px] tracking-ultra text-dalmare-gold font-semibold uppercase">24K GOLD HARDWARE</span>
-              <span class="text-[9px] text-emerald-700 font-mono font-medium">9 PIECES LEFT</span>
-            </div>
-            
-            <h3 class="font-serif text-lg md:text-2xl text-stone-900 mb-1">
-              <a href="product.html?variant=yellow" class="hover:underline">DALMARE SIGNATURE</a>
-            </h3>
-            <p class="text-xs text-stone-500 uppercase tracking-widest mb-3">OCHRE SAFFRON SUEDE</p>
-            <p class="text-base font-sans tracking-widest text-stone-950 font-medium mb-6">₦300,000</p>
-          </div>
-
-          <div class="flex gap-2">
-            <a href="product.html?variant=yellow" class="btn-luxury-dark flex-1 py-3 text-[10px] tracking-luxury text-center">
-              VIEW PIECE
-            </a>
-            <button onclick="addToCart('yellow')" class="btn-luxury-solid px-5 py-3 text-[10px] tracking-luxury" title="Add to Bag">
-              + BAG
-            </button>
-          </div>
-        </div>
-
-        <!-- CARD 2: Noir Obsidian -->
-        <div class="catalog-card group bg-white rounded border border-stone-200/80 p-3 md:p-6 flex flex-col justify-between hover:shadow-xl transition-all duration-300" data-color="black">
-          <div>
-            <a href="product.html?variant=black" class="relative block aspect-[4/3] overflow-hidden rounded bg-[#FAF7F4] mb-6 flex items-center justify-center p-4">
-              <img 
-                src="assets/images/bag-black.png" 
-                alt="Dalmare Signature Noir Obsidian" 
-                class="max-h-full max-w-full object-contain transition-opacity duration-500 group-hover:opacity-0"
-              />
-              <img 
-                src="assets/images/campaign-black-close.jpg" 
-                alt="Model styling Noir Obsidian" 
-                class="absolute inset-0 w-full h-full object-cover transition-opacity duration-500 opacity-0 group-hover:opacity-100"
-              />
-              <span class="absolute top-3 left-3 bg-stone-900 text-white text-[9px] tracking-ultra uppercase px-2 py-0.5">
-                LIMITED RUN
-              </span>
-            </a>
-
-            <div class="flex justify-between items-baseline mb-1">
-              <span class="text-[10px] tracking-ultra text-stone-600 font-semibold uppercase">PALLADIUM HARDWARE</span>
-              <span class="text-[9px] text-emerald-700 font-mono font-medium">5 PIECES LEFT</span>
-            </div>
-            
-            <h3 class="font-serif text-lg md:text-2xl text-stone-900 mb-1">
-              <a href="product.html?variant=black" class="hover:underline">DALMARE SIGNATURE</a>
-            </h3>
-            <p class="text-xs text-stone-500 uppercase tracking-widest mb-3">NOIR OBSIDIAN SUEDE</p>
-            <p class="text-base font-sans tracking-widest text-stone-950 font-medium mb-6">₦300,000</p>
-          </div>
-
-          <div class="flex gap-2">
-            <a href="product.html?variant=black" class="btn-luxury-dark flex-1 py-3 text-[10px] tracking-luxury text-center">
-              VIEW PIECE
-            </a>
-            <button onclick="addToCart('black')" class="btn-luxury-solid px-5 py-3 text-[10px] tracking-luxury" title="Add to Bag">
-              + BAG
-            </button>
-          </div>
-        </div>
-
-        <!-- CARD 3: Cognac Terracotta -->
-        <div class="catalog-card group bg-white rounded border border-stone-200/80 p-3 md:p-6 flex flex-col justify-between hover:shadow-xl transition-all duration-300" data-color="cognac">
-          <div>
-            <a href="product.html?variant=cognac" class="relative block aspect-[4/3] overflow-hidden rounded bg-[#FAF7F4] mb-6 flex items-center justify-center p-4">
-              <img 
-                src="assets/images/bag-cognac.png" 
-                alt="Dalmare Signature Cognac Terracotta" 
-                class="max-h-full max-w-full object-contain transition-opacity duration-500 group-hover:opacity-0"
-              />
-              <img 
-                src="assets/images/campaign-cognac-close.jpg" 
-                alt="Model styling Cognac Terracotta" 
-                class="absolute inset-0 w-full h-full object-cover transition-opacity duration-500 opacity-0 group-hover:opacity-100"
-              />
-              <span class="absolute top-3 left-3 bg-stone-900 text-white text-[9px] tracking-ultra uppercase px-2 py-0.5">
-                CLASSIC ATELIER
-              </span>
-            </a>
-
-            <div class="flex justify-between items-baseline mb-1">
-              <span class="text-[10px] tracking-ultra text-dalmare-cognac font-semibold uppercase">ANTIQUE BRASS</span>
-              <span class="text-[9px] text-emerald-700 font-mono font-medium">12 PIECES LEFT</span>
-            </div>
-            
-            <h3 class="font-serif text-lg md:text-2xl text-stone-900 mb-1">
-              <a href="product.html?variant=cognac" class="hover:underline">DALMARE SIGNATURE</a>
-            </h3>
-            <p class="text-xs text-stone-500 uppercase tracking-widest mb-3">COGNAC TERRACOTTA SUEDE</p>
-            <p class="text-base font-sans tracking-widest text-stone-950 font-medium mb-6">₦300,000</p>
-          </div>
-
-          <div class="flex gap-2">
-            <a href="product.html?variant=cognac" class="btn-luxury-dark flex-1 py-3 text-[10px] tracking-luxury text-center">
-              VIEW PIECE
-            </a>
-            <button onclick="addToCart('cognac')" class="btn-luxury-solid px-5 py-3 text-[10px] tracking-luxury" title="Add to Bag">
-              + BAG
-            </button>
-          </div>
-        </div>
-
+        <p id="catalog-loading" class="col-span-2 md:col-span-3 text-center py-16 text-xs tracking-widest uppercase text-stone-400">Loading live Nile products…</p>
       </div>
 
     </div>
@@ -479,23 +348,5 @@
   <!-- Scripts -->
   <script src="assets/js/nile-api.js"></script>
   <script src="assets/js/main.js"></script>
-  <script>
-    function filterCatalog(color) {
-      document.querySelectorAll('.filter-btn').forEach(btn => {
-        btn.classList.remove('bg-stone-900', 'text-white', 'active');
-        btn.classList.add('border', 'border-stone-300', 'text-stone-700');
-      });
-      event.target.classList.remove('border', 'border-stone-300', 'text-stone-700');
-      event.target.classList.add('bg-stone-900', 'text-white', 'active');
-
-      document.querySelectorAll('.catalog-card').forEach(card => {
-        if (color === 'all' || card.getAttribute('data-color') === color) {
-          card.style.display = 'flex';
-        } else {
-          card.style.display = 'none';
-        }
-      });
-    }
-  </script>
 </body>
 </html>
